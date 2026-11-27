@@ -2,6 +2,8 @@
 
 The footer provides copyright, licensing and other information about your service.
 
+> **GOV.UK Frontend 6.** The component renders the page's one `<footer class="govuk-template__footer">` element with the footer inside it. The crown is drawn only when the [brand](static-rendering-and-branding.md#brands) is `official`.
+
 ## Components
 
 | Component | Description |

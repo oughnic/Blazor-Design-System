@@ -1,6 +1,6 @@
 @namespace Blazor.DesignSystem.Components
 
-<details class="govuk-details @CssClass" @attributes="AdditionalAttributes">
+<details class="govuk-details @CssClass" open="@Open" @attributes="AdditionalAttributes">
     <summary class="govuk-details__summary">
         <span class="govuk-details__summary-text">
             @Summary
@@ -17,6 +17,13 @@
     /// </summary>
     [Parameter, EditorRequired]
     public string Summary { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Whether the details start expanded. Opening and closing is the browser's own
+    /// behaviour and needs no script.
+    /// </summary>
+    [Parameter]
+    public bool Open { get; set; }
 
     /// <summary>
     /// The detail content to display when expanded.

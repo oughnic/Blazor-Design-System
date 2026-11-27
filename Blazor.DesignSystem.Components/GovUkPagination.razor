@@ -1,6 +1,6 @@
 @namespace Blazor.DesignSystem.Components
 
-<nav class="govuk-pagination @CssClass" aria-label="@AriaLabel" @attributes="AdditionalAttributes">
+<nav class="govuk-pagination @(IsBlockLevel ? "govuk-pagination--block" : "") @CssClass" aria-label="@AriaLabel" @attributes="AdditionalAttributes">
     @if (PreviousHref != null)
     {
         <div class="govuk-pagination__prev">

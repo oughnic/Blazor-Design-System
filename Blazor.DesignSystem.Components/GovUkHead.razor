@@ -1,0 +1,25 @@
+@namespace Blazor.DesignSystem.Components
+@inherits GovUkBrandedComponentBase
+
+@* Order matters: GOV.UK Frontend first, then the library's own rules, then the brand overlays. *@
+<link rel="stylesheet" href="@Asset("css/govuk-frontend.min.css")" />
+<link rel="stylesheet" href="@Asset("css/blazor-design-system.css")" />
+@if (EffectiveBrand == GovUkBrand.Official)
+{
+    <link rel="stylesheet" href="@Asset("css/brand-official.css")" />
+}
+else
+{
+    <link rel="stylesheet" href="@Asset("css/overlay-neutral.css")" />
+    @if (EffectiveBrand == GovUkBrand.IStandUK)
+    {
+        <link rel="stylesheet" href="@Asset("css/overlay-istanduk.css")" />
+    }
+}
+
+@code {
+    // Place inside <head>. Emits the stylesheets for the brand in effect:
+    //   neutral   GOV.UK Frontend + overlay-neutral.css (system fonts, no crown)
+    //   istanduk  the neutral set + overlay-istanduk.css
+    //   official  GOV.UK Frontend + brand-official.css (GDS Transport, crest)
+}

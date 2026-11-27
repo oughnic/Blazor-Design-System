@@ -1,6 +1,7 @@
 @namespace Blazor.DesignSystem.Components
+@inject IServiceProvider Services
 
-<a href="@Href" class="govuk-back-link @CssClass" @onclick="HandleClick" @onclick:preventDefault="@PreventDefault">@Text</a>
+<a href="@FragmentLinks.Resolve(Services, Href)" class="govuk-back-link @CssClass" @onclick="HandleClick" @onclick:preventDefault="@PreventDefault">@Text</a>
 
 @code {
     /// <summary>

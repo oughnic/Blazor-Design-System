@@ -1,46 +1,83 @@
 @namespace Blazor.DesignSystem.Components
+@inherits GovUkBrandedComponentBase
 
-<header class="govuk-header @CssClass" role="banner" data-module="govuk-header" @attributes="AdditionalAttributes">
-    <div class="govuk-header__container @ContainerClass">
-        <div class="govuk-header__logo">
-            <a href="@HomepageUrl" class="govuk-header__link govuk-header__link--homepage">
-                @if (!string.IsNullOrWhiteSpace(LogoContent))
-                {
-                    @((MarkupString)LogoContent)
-                }
-                else
-                {
-                    <span class="govuk-header__logotype">
-                        <span class="govuk-header__logotype-text">
-                            @OrganisationName
-                        </span>
-                    </span>
-                }
-                @if (!string.IsNullOrWhiteSpace(ProductName))
-                {
-                    <span class="govuk-header__product-name">
-                        @ProductName
-                    </span>
-                }
-            </a>
-        </div>
-        @if (Navigation != null)
-        {
-            <div class="govuk-header__content">
-                <nav aria-label="@NavigationLabel" class="govuk-header__navigation">
-                    @if (ShowMenuButton)
-                    {
-                        <button type="button" class="govuk-header__menu-button govuk-js-header-toggle" aria-controls="navigation" aria-label="Show or hide menu" hidden>
-                            Menu
-                        </button>
-                    }
-                    <ul id="navigation" class="govuk-header__navigation-list">
-                        @Navigation
-                    </ul>
-                </nav>
+@* GOV.UK Frontend 6: the page has one <header>, wrapping the brand bar, the service
+   navigation and anything else that belongs in the header (for example a phase banner). *@
+<header class="govuk-template__header">
+    @switch (EffectiveBrand)
+    {
+        case GovUkBrand.Official:
+            <div class="govuk-header @CssClass" @attributes="AdditionalAttributes">
+                <div class="govuk-header__container @ContainerClass">
+                    <div class="govuk-header__logo">
+                        <a href="@HomepageUrl" class="govuk-header__homepage-link">
+                            @if (!string.IsNullOrWhiteSpace(LogoContent))
+                            {
+                                @((MarkupString)LogoContent)
+                            }
+                            else
+                            {
+                                <svg focusable="false" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 324 60" height="30" width="162" fill="currentcolor" class="govuk-header__logotype" aria-label="GOV.UK">@((MarkupString)GovUkLogoMarkup.Logo)</svg>
+                            }
+                            @if (!string.IsNullOrWhiteSpace(ProductName))
+                            {
+                                <span class="govuk-header__product-name">@ProductName</span>
+                            }
+                        </a>
+                    </div>
+                </div>
             </div>
-        }
-    </div>
+            break;
+
+        case GovUkBrand.IStandUK:
+            <div class="app-masthead @CssClass" @attributes="AdditionalAttributes">
+                <div class="@ContainerClass app-masthead__row">
+                    <a class="app-masthead__title" href="@HomepageUrl">
+                        @if (!string.IsNullOrWhiteSpace(LogoContent))
+                        {
+                            @((MarkupString)LogoContent)
+                        }
+                        else
+                        {
+                            <img class="app-masthead__logo" src="@Asset("brand/istanduk/istanduk-logo.svg")" alt="iStandUK" />
+                        }
+                        @ProductName
+                    </a>
+                </div>
+            </div>
+            break;
+
+        default:
+            <div class="govuk-generic-header @CssClass" @attributes="AdditionalAttributes">
+                <div class="govuk-generic-header__container @ContainerClass">
+                    <div class="govuk-generic-header__logo">
+                        <a href="@HomepageUrl" class="govuk-generic-header__homepage-link">
+                            @if (!string.IsNullOrWhiteSpace(LogoContent))
+                            {
+                                @((MarkupString)LogoContent)
+                            }
+                            else if (!string.IsNullOrWhiteSpace(OrganisationName))
+                            {
+                                @OrganisationName
+                            }
+                            @if (!string.IsNullOrWhiteSpace(ProductName))
+                            {
+                                @* A real space, so the two names are separate words. *@
+                                @(" ")<span class="govuk-header__product-name">@ProductName</span>
+                            }
+                        </a>
+                    </div>
+                </div>
+            </div>
+            break;
+    }
+    @if (Navigation != null)
+    {
+        <GovUkServiceNavigation NavigationLabel="@NavigationLabel" ShowMenuButton="@ShowMenuButton">
+            @Navigation
+        </GovUkServiceNavigation>
+    }
+    @ChildContent
 </header>
 
 @code {
@@ -51,10 +88,13 @@
     public string HomepageUrl { get; set; } = "/";
 
     /// <summary>
-    /// The organisation name. Defaults to "GOV.UK".
+    /// The organisation name. There is no default: the library no longer says "GOV.UK"
+    /// unless the brand is <see cref="GovUkBrand.Official"/>, where the GOV.UK logo is
+    /// drawn and this value is ignored. With the neutral brand it is the header text.
+    /// The iStandUK brand draws the iStandUK logo and ignores it too.
     /// </summary>
     [Parameter]
-    public string OrganisationName { get; set; } = "GOV.UK";
+    public string? OrganisationName { get; set; }
 
     /// <summary>
     /// The product name (displayed after the logo).
@@ -63,16 +103,26 @@
     public string? ProductName { get; set; }
 
     /// <summary>
-    /// Custom logo content (HTML markup).
+    /// Custom logo content (HTML markup). Replaces the brand's own logo.
     /// </summary>
     [Parameter]
     public string? LogoContent { get; set; }
 
     /// <summary>
-    /// The navigation content (should contain GovUkHeaderNavItem components).
+    /// Navigation items (GovUkServiceNavigationItem or GovUkHeaderNavItem components).
+    /// GOV.UK Frontend 6 removed navigation from the header itself, so these are rendered
+    /// in a service navigation directly below the brand bar. For a service name or slots,
+    /// put a GovUkServiceNavigation in the child content instead.
     /// </summary>
     [Parameter]
     public RenderFragment? Navigation { get; set; }
+
+    /// <summary>
+    /// Further header content, rendered inside the page's header element after the brand
+    /// bar: a GovUkServiceNavigation, a GovUkPhaseBanner and so on.
+    /// </summary>
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
 
     /// <summary>
     /// The aria-label for the navigation. Defaults to "Menu".
@@ -93,13 +143,13 @@
     public string ContainerClass { get; set; } = "govuk-width-container";
 
     /// <summary>
-    /// Additional CSS classes to apply.
+    /// Additional CSS classes to apply to the brand bar.
     /// </summary>
     [Parameter]
     public string? CssClass { get; set; }
 
     /// <summary>
-    /// Additional HTML attributes to apply.
+    /// Additional HTML attributes to apply to the brand bar.
     /// </summary>
     [Parameter(CaptureUnmatchedValues = true)]
     public Dictionary<string, object>? AdditionalAttributes { get; set; }

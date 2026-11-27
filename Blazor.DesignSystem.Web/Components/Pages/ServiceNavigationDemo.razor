@@ -1,0 +1,52 @@
+@page "/components/service-navigation"
+@using Blazor.DesignSystem.Components
+
+<PageTitle>Service navigation - Blazor Design System</PageTitle>
+
+<h1 class="govuk-heading-xl">Service navigation</h1>
+<p class="govuk-body">
+    Service navigation shows users which service they are using and lets them move around it.
+    Since GOV.UK Frontend 6 it replaces the service name and navigation links that used to sit in the header.
+</p>
+<p class="govuk-body">
+    This page has no render mode. The menu button appears on narrow screens when GOV.UK Frontend's
+    script is running; with scripts off the links are simply always shown.
+</p>
+
+<h2 class="govuk-heading-l">Examples</h2>
+
+<h3 class="govuk-heading-m">Service name and navigation</h3>
+<div style="margin-bottom: 30px;">
+    <GovUkServiceNavigation ServiceName="Service name" ServiceUrl="#" NavigationId="navigation-example-1">
+        <GovUkServiceNavigationItem Href="#" Text="Navigation item 1" />
+        <GovUkServiceNavigationItem Href="#" Text="Navigation item 2" IsActive="true" />
+        <GovUkServiceNavigationItem Href="#" Text="Navigation item 3" />
+    </GovUkServiceNavigation>
+</div>
+
+<h3 class="govuk-heading-m">Service name only</h3>
+<div style="margin-bottom: 30px;">
+    <GovUkServiceNavigation ServiceName="Service name" ServiceUrl="#" />
+</div>
+
+<h3 class="govuk-heading-m">Navigation only</h3>
+<div style="margin-bottom: 30px;">
+    <GovUkServiceNavigation NavigationId="navigation-example-3">
+        <GovUkServiceNavigationItem Href="#" Text="Navigation item 1" IsCurrent="true" />
+        <GovUkServiceNavigationItem Href="#" Text="Navigation item 2" />
+        <GovUkServiceNavigationItem Text="An item with no link" />
+    </GovUkServiceNavigation>
+</div>
+
+<h3 class="govuk-heading-m">Inside the header</h3>
+<p class="govuk-body">Place it in the header's child content so that it sits inside the page's one <code>&lt;header&gt;</code> element:</p>
+<pre class="govuk-body-s"><code>&lt;GovUkHeader OrganisationName="My organisation"&gt;
+    &lt;GovUkServiceNavigation ServiceName="My service" ServiceUrl="/"&gt;
+        &lt;GovUkServiceNavigationItem Href="/" Text="Home" IsCurrent="true" /&gt;
+        &lt;GovUkServiceNavigationItem Href="/search" Text="Search" /&gt;
+    &lt;/GovUkServiceNavigation&gt;
+&lt;/GovUkHeader&gt;</code></pre>
+
+<p class="govuk-body">
+    <a class="govuk-link" href="/static-demo">See it in a full static-rendered page</a>
+</p>

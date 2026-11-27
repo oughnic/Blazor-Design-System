@@ -123,6 +123,10 @@
     [Parameter]
     public EventCallback<List<string>> SelectedValuesChanged { get; set; }
 
+    private int _itemCount;
+
+    internal int NextItemIndex() => ++_itemCount;
+
     internal bool IsSelected(string value)
     {
         return _selectedValues.Contains(value);
@@ -143,7 +147,7 @@
         StateHasChanged();
     }
 
-    private string GetAriaDescribedBy()
+    private string? GetAriaDescribedBy()
     {
         var parts = new List<string>();
         
@@ -157,6 +161,6 @@
             parts.Add($"{Name}-error");
         }
         
-        return string.Join(" ", parts);
+        return parts.Count > 0 ? string.Join(" ", parts) : null;
     }
 }

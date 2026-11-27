@@ -1,7 +1,14 @@
 @namespace Blazor.DesignSystem.Components
+@inherits GovUkBrandedComponentBase
 
-<footer class="govuk-footer @CssClass" role="contentinfo" @attributes="AdditionalAttributes">
+@* GOV.UK Frontend 6: the page has one <footer>, wrapping the footer component. *@
+<footer class="govuk-template__footer">
+<div class="govuk-footer @CssClass" @attributes="AdditionalAttributes">
     <div class="govuk-width-container">
+        @if (EffectiveBrand == GovUkBrand.Official)
+        {
+            <svg xmlns="http://www.w3.org/2000/svg" focusable="false" role="presentation" viewBox="0 0 64 60" height="30" width="32" fill="currentcolor" class="govuk-footer__crown">@((MarkupString)GovUkLogoMarkup.Crown)</svg>
+        }
         @if (Navigation != null)
         {
             <div class="govuk-footer__navigation">
@@ -39,6 +46,7 @@
             }
         </div>
     </div>
+</div>
 </footer>
 
 @code {

@@ -1,4 +1,6 @@
-﻿<!DOCTYPE html>
+@using Blazor.DesignSystem.Components
+@inject GovUkDesignSystemOptions DesignSystem
+<!DOCTYPE html>
 <html lang="en" class="govuk-template">
 
 <head>
@@ -6,7 +8,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <base href="/" />
     <ResourcePreloader />
-    <link rel="stylesheet" href="_content/GovUK.Blazor.DesignSystem.Components/css/govuk-frontend.css" />
+    <GovUkHead Brand="@brand" />
     <link rel="stylesheet" href="@Assets["app.css"]" />
     <link rel="stylesheet" href="@Assets["Blazor.DesignSystem.Web.styles.css"]" />
     <ImportMap />
@@ -14,11 +16,33 @@
     <HeadOutlet />
 </head>
 
-<body class="govuk-template__body govuk-frontend-supported">
-    <Routes />
+@* No "govuk-frontend-supported" class here: GovUkScripts adds it when scripts run, so that
+   pages are correct with scripts off (conditional reveals stay visible, for example). *@
+<body class="govuk-template__body">
+    <CascadingValue Value="@brand" IsFixed="true">
+        <Routes />
+    </CascadingValue>
     <ReconnectModal />
-    <script src="_content/GovUK.Blazor.DesignSystem.Components/js/govuk-accessibility.js"></script>
+    <GovUkScripts />
     <script src="@Assets["_framework/blazor.web.js"]"></script>
 </body>
 
 </html>
+
+@code {
+    [CascadingParameter]
+    private HttpContext? HttpContext { get; set; }
+
+    // The brand comes from configuration ("Brand": neutral | istanduk | official).
+    // For this demo site only, ?brand=... overrides it for one request so that the brands
+    // can be compared without restarting.
+    private GovUkBrand? brand;
+
+    protected override void OnInitialized()
+    {
+        var requested = HttpContext?.Request.Query["brand"].ToString();
+        brand = string.IsNullOrWhiteSpace(requested)
+            ? DesignSystem.Brand
+            : GovUkBrandExtensions.ParseBrand(requested);
+    }
+}

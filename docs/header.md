@@ -2,6 +2,12 @@
 
 The header shows users which service they are using and lets them navigate around.
 
+> **GOV.UK Frontend 6.** The header no longer holds navigation or says "GOV.UK" by default.
+> - What it draws depends on the [brand](static-rendering-and-branding.md#brands): `neutral` (default) shows `OrganisationName` as text on GOV.UK Frontend's generic header; `istanduk` shows the iStandUK logo; `official` shows the GOV.UK logo. The crown and the GOV.UK wordmark may only be used by genuine GOV.UK services, so `OrganisationName="GOV.UK"` in the examples below is only right for one of those.
+> - The component renders the page's one `<header>` element. Put a [`GovUkServiceNavigation`](service-navigation.md) and any phase banner in its child content.
+> - The `Navigation` parameter and `GovUkHeaderNavItem` still work, and now render as a service navigation below the brand bar.
+> - `OrganisationName` has no default (it was `"GOV.UK"`). `role="banner"` and `data-module="govuk-header"` are no longer emitted.
+
 ## Components
 
 | Component | Description |

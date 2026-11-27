@@ -139,7 +139,7 @@ public class GovUkButtonTests : BunitContext
     }
 
     [Fact]
-    public void Button_DisabledAppliesClass_AndAttribute()
+    public void Button_DisabledAppliesAttributes_AndNoRemovedClass()
     {
         // Arrange & Act
         var cut = Render<GovUkButton>(parameters => parameters
@@ -148,8 +148,10 @@ public class GovUkButtonTests : BunitContext
 
         // Assert
         var button = cut.Find("button");
-        Assert.Contains("govuk-button--disabled", button.ClassName);
+        // GOV.UK Frontend has no "govuk-button--disabled" class: the disabled attribute styles it.
+        Assert.DoesNotContain("govuk-button--disabled", button.ClassName);
         Assert.True(button.HasAttribute("disabled"));
+        Assert.Equal("true", button.GetAttribute("aria-disabled"));
     }
 
     #endregion

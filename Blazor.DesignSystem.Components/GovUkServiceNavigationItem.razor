@@ -1,0 +1,89 @@
+@namespace Blazor.DesignSystem.Components
+
+@{
+    var highlighted = IsActive || IsCurrent;
+    var itemClass = "govuk-service-navigation__item";
+    if (highlighted)
+    {
+        itemClass += " govuk-service-navigation__item--active";
+    }
+    if (!string.IsNullOrWhiteSpace(CssClass))
+    {
+        itemClass += $" {CssClass}";
+    }
+}
+
+<li class="@itemClass">
+    @if (!string.IsNullOrWhiteSpace(Href))
+    {
+        <a class="govuk-service-navigation__link" href="@Href" aria-current="@(IsCurrent ? "page" : IsActive ? "true" : null)" @attributes="AdditionalAttributes">
+            @if (highlighted)
+            {
+                <strong class="govuk-service-navigation__active-fallback">@Content</strong>
+            }
+            else
+            {
+                @Content
+            }
+        </a>
+    }
+    else
+    {
+        <span class="govuk-service-navigation__text" @attributes="AdditionalAttributes">
+            @if (highlighted)
+            {
+                <strong class="govuk-service-navigation__active-fallback">@Content</strong>
+            }
+            else
+            {
+                @Content
+            }
+        </span>
+    }
+</li>
+
+@code {
+    private RenderFragment Content => ChildContent ?? (builder => builder.AddContent(0, Text));
+
+    /// <summary>
+    /// The URL for the navigation item. Without one the item is plain text.
+    /// </summary>
+    [Parameter]
+    public string? Href { get; set; }
+
+    /// <summary>
+    /// The navigation item text.
+    /// </summary>
+    [Parameter]
+    public string? Text { get; set; }
+
+    /// <summary>
+    /// The navigation item content (takes precedence over Text).
+    /// </summary>
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    /// <summary>
+    /// Whether the user is within this section of the service (aria-current="true").
+    /// </summary>
+    [Parameter]
+    public bool IsActive { get; set; }
+
+    /// <summary>
+    /// Whether this item is the page being viewed (aria-current="page").
+    /// </summary>
+    [Parameter]
+    public bool IsCurrent { get; set; }
+
+    /// <summary>
+    /// Additional CSS classes to apply to the list item.
+    /// </summary>
+    [Parameter]
+    public string? CssClass { get; set; }
+
+    /// <summary>
+    /// Additional HTML attributes to apply to the link.
+    /// </summary>
+    [Parameter(CaptureUnmatchedValues = true)]
+    public Dictionary<string, object>? AdditionalAttributes { get; set; }
+}

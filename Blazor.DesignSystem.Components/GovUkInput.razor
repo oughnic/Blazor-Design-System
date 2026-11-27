@@ -21,7 +21,7 @@
     }
     <input class="govuk-input @GetWidthClass() @(HasError ? "govuk-input--error" : "") @InputCssClass" 
            id="@Id" 
-           name="@Name" 
+           name="@(Name ?? Id)" 
            type="@Type"
            value="@Value"
            disabled="@Disabled"
@@ -43,7 +43,7 @@
     public string Id { get; set; } = $"input-{Guid.NewGuid():N}";
 
     /// <summary>
-    /// The name attribute for the input.
+    /// The name the value is submitted under in a form. Defaults to the Id.
     /// </summary>
     [Parameter]
     public string? Name { get; set; }

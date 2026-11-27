@@ -2,9 +2,10 @@
 
 @{
     var tagClass = "govuk-tag";
-    if (!string.IsNullOrWhiteSpace(Color))
+    var modifier = ResolveModifier(Color);
+    if (modifier != null)
     {
-        tagClass += $" govuk-tag--{Color}";
+        tagClass += $" govuk-tag--{modifier}";
     }
     if (!string.IsNullOrWhiteSpace(CssClass))
     {
@@ -22,7 +23,11 @@
     public string Text { get; set; } = string.Empty;
 
     /// <summary>
-    /// The tag color variant (e.g., "grey", "green", "turquoise", "blue", "light-blue", "purple", "pink", "red", "orange", "yellow").
+    /// The tag colour: "grey", "green", "teal", "purple", "magenta", "red", "orange" or "yellow".
+    /// Leave unset for the default blue. GOV.UK Frontend 6 renamed "turquoise" to "teal" and
+    /// "pink" to "magenta" and removed "light-blue" and the "blue" modifier; the old names are
+    /// still accepted here and mapped to their replacements ("blue" and "light-blue" give the
+    /// default blue tag).
     /// </summary>
     [Parameter]
     public string? Color { get; set; }
@@ -38,4 +43,13 @@
     /// </summary>
     [Parameter(CaptureUnmatchedValues = true)]
     public Dictionary<string, object>? AdditionalAttributes { get; set; }
+
+    private static string? ResolveModifier(string? colour) => colour?.Trim().ToLowerInvariant() switch
+    {
+        null or "" => null,
+        "blue" or "light-blue" => null,
+        "turquoise" => "teal",
+        "pink" => "magenta",
+        var other => other
+    };
 }
