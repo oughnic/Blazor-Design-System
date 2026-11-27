@@ -9,6 +9,7 @@
 <GovUkHeader OrganisationName="Blazor Design System">
     <GovUkServiceNavigation ServiceName="Find a local service" ServiceUrl="/static-demo">
         <GovUkServiceNavigationItem Href="/static-demo" Text="Search" IsCurrent="true" />
+        <GovUkServiceNavigationItem Href="/embed-demo" Text="Embedded view" />
         <GovUkServiceNavigationItem Href="/components/service-navigation" Text="Service navigation" />
         <GovUkServiceNavigationItem Href="/components" Text="All components" />
     </GovUkServiceNavigation>
@@ -21,11 +22,14 @@
     @Body
 </div>
 
-<GovUkFooter LicenceText="A static server-rendered demonstration page.">
+<GovUkFooter LicenceText="© 2026 Blazor Design System contributors. A static server-rendered demonstration page.">
     <MetaLinks>
         <GovUkFooterMetaLink Href="/" Text="Home" />
         <GovUkFooterMetaLink Href="/components" Text="Components" />
         <GovUkFooterMetaLink Href="/static-demo?brand=neutral" Text="Neutral brand" />
         <GovUkFooterMetaLink Href="/static-demo?brand=istanduk" Text="iStandUK brand" />
+        <GovUkFooterMetaLink Href="/static-demo?brand=nhs" Text="NHS brand" />
+        <GovUkFooterMetaLink Href="/static-demo?brand=official" Text="Official brand" />
+        <GovUkFooterMetaLink Href="/embed-demo" Text="Embedded view" />
     </MetaLinks>
 </GovUkFooter>

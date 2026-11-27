@@ -60,6 +60,26 @@ else
     </p>
 }
 
+<h3 class="govuk-heading-m">NHS brand</h3>
+<GovUkWarningText>
+    The NHS identity (the letters and the logo) may only be used by NHS organisations, or with permission from
+    NHS England or the Department of Health and Social Care.
+</GovUkWarningText>
+@if (SiteBrand == GovUkBrand.Nhs)
+{
+    <div style="margin-bottom: 30px;">
+        <GovUkHeader Brand="GovUkBrand.Nhs" ProductName="Service finder" />
+    </div>
+}
+else
+{
+    <p class="govuk-body">
+        The white bar, the blue logo and the NHS palette come from stylesheets that are loaded only when the
+        site's brand is <code>nhs</code>, so the example is not drawn here.
+        <a class="govuk-link" href="/components/header?brand=nhs">View this page with the NHS brand</a>.
+    </p>
+}
+
 <h3 class="govuk-heading-m">Official GOV.UK brand</h3>
 <GovUkWarningText>
     The crown and the GOV.UK wordmark may only be used by genuine GOV.UK services.

@@ -33,16 +33,16 @@
     [CascadingParameter]
     private HttpContext? HttpContext { get; set; }
 
-    // The brand comes from configuration ("Brand": neutral | istanduk | official).
+    // The brand comes from configuration ("Brand": neutral | istanduk | nhs | official).
     // For this demo site only, ?brand=... overrides it for one request so that the brands
-    // can be compared without restarting.
+    // can be compared without restarting. A value that is not a brand is ignored.
     private GovUkBrand? brand;
 
     protected override void OnInitialized()
     {
         var requested = HttpContext?.Request.Query["brand"].ToString();
-        brand = string.IsNullOrWhiteSpace(requested)
-            ? DesignSystem.Brand
-            : GovUkBrandExtensions.ParseBrand(requested);
+        brand = GovUkBrandExtensions.TryParseBrand(requested, out var override_)
+            ? override_
+            : DesignSystem.Brand;
     }
 }

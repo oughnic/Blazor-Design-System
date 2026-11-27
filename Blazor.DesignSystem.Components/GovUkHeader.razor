@@ -29,44 +29,27 @@
             </div>
             break;
 
-        case GovUkBrand.IStandUK:
-            <div class="app-masthead @CssClass" @attributes="AdditionalAttributes">
+        default:
+            @* The masthead of the iStandUK DITA plugin (xsl/furniture.xsl), so that the plugin's
+               overlays apply unchanged: a black bar carrying the name (neutral), restyled by
+               overlay-istanduk.css and overlay-nhs.css for those brands. *@
+            <div class="app-masthead @(EffectiveBrand == GovUkBrand.Nhs ? "app-masthead--nhs" : null) @CssClass" @attributes="AdditionalAttributes">
                 <div class="@ContainerClass app-masthead__row">
                     <a class="app-masthead__title" href="@HomepageUrl">
                         @if (!string.IsNullOrWhiteSpace(LogoContent))
                         {
                             @((MarkupString)LogoContent)
                         }
-                        else
+                        else if (EffectiveBrand == GovUkBrand.IStandUK)
                         {
                             <img class="app-masthead__logo" src="@Asset("brand/istanduk/istanduk-logo.svg")" alt="iStandUK" />
                         }
-                        @ProductName
+                        else if (EffectiveBrand == GovUkBrand.Nhs)
+                        {
+                            <svg class="app-masthead__nhs-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 80" height="32" width="80" focusable="false" role="img" aria-label="NHS"><path fill="currentColor" d="@GovUkLogoMarkup.NhsLogoPath" /></svg>
+                        }
+                        @MastheadText
                     </a>
-                </div>
-            </div>
-            break;
-
-        default:
-            <div class="govuk-generic-header @CssClass" @attributes="AdditionalAttributes">
-                <div class="govuk-generic-header__container @ContainerClass">
-                    <div class="govuk-generic-header__logo">
-                        <a href="@HomepageUrl" class="govuk-generic-header__homepage-link">
-                            @if (!string.IsNullOrWhiteSpace(LogoContent))
-                            {
-                                @((MarkupString)LogoContent)
-                            }
-                            else if (!string.IsNullOrWhiteSpace(OrganisationName))
-                            {
-                                @OrganisationName
-                            }
-                            @if (!string.IsNullOrWhiteSpace(ProductName))
-                            {
-                                @* A real space, so the two names are separate words. *@
-                                @(" ")<span class="govuk-header__product-name">@ProductName</span>
-                            }
-                        </a>
-                    </div>
                 </div>
             </div>
             break;
@@ -81,6 +64,13 @@
 </header>
 
 @code {
+    // The words in the masthead: with a logo, the product name; without one (neutral), the
+    // organisation name and the product name.
+    private string MastheadText =>
+        EffectiveBrand == GovUkBrand.Neutral && string.IsNullOrWhiteSpace(LogoContent)
+            ? string.Join(" ", new[] { OrganisationName, ProductName }.Where(name => !string.IsNullOrWhiteSpace(name)))
+            : ProductName ?? string.Empty;
+
     /// <summary>
     /// The URL for the homepage link. Defaults to "/".
     /// </summary>
@@ -90,8 +80,9 @@
     /// <summary>
     /// The organisation name. There is no default: the library no longer says "GOV.UK"
     /// unless the brand is <see cref="GovUkBrand.Official"/>, where the GOV.UK logo is
-    /// drawn and this value is ignored. With the neutral brand it is the header text.
-    /// The iStandUK brand draws the iStandUK logo and ignores it too.
+    /// drawn and this value is ignored. With the neutral brand it is the masthead text,
+    /// followed by <see cref="ProductName"/>. The iStandUK and NHS brands draw their logo
+    /// and ignore it too.
     /// </summary>
     [Parameter]
     public string? OrganisationName { get; set; }

@@ -1,12 +1,13 @@
 using Bunit;
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using Blazor.DesignSystem.Components.Tests.StaticRendering;
 
 namespace Blazor.DesignSystem.Components.Tests.Branding;
 
 /// <summary>
-/// The brand setting: neutral (default), istanduk and official.
+/// The brand setting: neutral (default), istanduk, nhs and official.
 /// </summary>
 public class GovUkBrandTests : BunitContext
 {
@@ -19,6 +20,8 @@ public class GovUkBrandTests : BunitContext
     [InlineData("istanduk", GovUkBrand.IStandUK)]
     [InlineData("IStandUK", GovUkBrand.IStandUK)]
     [InlineData(" official ", GovUkBrand.Official)]
+    [InlineData("nhs", GovUkBrand.Nhs)]
+    [InlineData("NHS", GovUkBrand.Nhs)]
     [InlineData("", GovUkBrand.Neutral)]
     [InlineData(null, GovUkBrand.Neutral)]
     [InlineData("gov.uk", GovUkBrand.Neutral)]
@@ -31,6 +34,7 @@ public class GovUkBrandTests : BunitContext
     [InlineData(GovUkBrand.Neutral, "neutral")]
     [InlineData(GovUkBrand.IStandUK, "istanduk")]
     [InlineData(GovUkBrand.Official, "official")]
+    [InlineData(GovUkBrand.Nhs, "nhs")]
     public void ToSettingValue_GivesTheSettingValue(GovUkBrand brand, string expected)
     {
         Assert.Equal(expected, brand.ToSettingValue());
@@ -80,6 +84,16 @@ public class GovUkBrandTests : BunitContext
     }
 
     [Fact]
+    public void Head_Nhs_LoadsTheRecolouredStylesheetInPlaceOfTheStockOne_AndNoNeutralOverlay()
+    {
+        var cut = Render<GovUkHead>(p => p.Add(x => x.Brand, GovUkBrand.Nhs));
+
+        Assert.Equal(
+            [Base + "css/govuk-frontend-nhs.min.css", Base + "css/blazor-design-system.css", Base + "css/overlay-nhs.css"],
+            Stylesheets(cut));
+    }
+
+    [Fact]
     public void Scripts_LoadGovUkFrontendAsAModule()
     {
         var cut = Render<GovUkScripts>();
@@ -108,7 +122,7 @@ public class GovUkBrandTests : BunitContext
 
         var cut = Render<GovUkHeader>();
 
-        Assert.NotNull(cut.Find(".app-masthead"));
+        Assert.NotNull(cut.Find(".app-masthead img.app-masthead__logo"));
     }
 
     [Fact]
@@ -120,8 +134,8 @@ public class GovUkBrandTests : BunitContext
             .Add(x => x.Value, GovUkBrand.Neutral)
             .AddChildContent<GovUkHeader>());
 
-        Assert.NotNull(cut.Find(".govuk-generic-header"));
-        Assert.Empty(cut.FindAll(".app-masthead"));
+        Assert.NotNull(cut.Find(".app-masthead"));
+        Assert.Empty(cut.FindAll("img.app-masthead__logo"));
     }
 
     [Fact]
@@ -131,7 +145,8 @@ public class GovUkBrandTests : BunitContext
             .Add(x => x.Value, GovUkBrand.IStandUK)
             .AddChildContent<GovUkHeader>(h => h.Add(x => x.Brand, GovUkBrand.Neutral)));
 
-        Assert.NotNull(cut.Find(".govuk-generic-header"));
+        Assert.NotNull(cut.Find(".app-masthead"));
+        Assert.Empty(cut.FindAll("img.app-masthead__logo"));
     }
 
     [Fact]
@@ -156,7 +171,40 @@ public class GovUkBrandTests : BunitContext
         Assert.DoesNotContain("GOV.UK", cut.Markup);
         Assert.Empty(cut.FindAll("svg"));
         Assert.Empty(cut.FindAll("img"));
-        Assert.Contains("My service", cut.Find(".govuk-generic-header__homepage-link").TextContent);
+        Assert.Contains("My service", cut.Find(".app-masthead__title").TextContent);
+        Assert.DoesNotContain("app-masthead--nhs", cut.Markup);
+    }
+
+    [Fact]
+    public void Header_Nhs_ShowsTheNhsLogoInTheSameMasthead()
+    {
+        var cut = Render<GovUkHeader>(p => p
+            .Add(x => x.Brand, GovUkBrand.Nhs)
+            .Add(x => x.OrganisationName, "Ignored")
+            .Add(x => x.ProductName, "Find a service"));
+
+        var logo = cut.Find("header .app-masthead.app-masthead--nhs .app-masthead__row a.app-masthead__title svg.app-masthead__nhs-logo");
+        Assert.Equal("NHS", logo.GetAttribute("aria-label"));
+        Assert.Equal("img", logo.GetAttribute("role"));
+        Assert.Equal("0 0 200 80", logo.GetAttribute("viewBox"));
+        Assert.Equal("currentColor", logo.QuerySelector("path")!.GetAttribute("fill"));
+        Assert.StartsWith("M200 0v80H0V0h200Z", logo.QuerySelector("path")!.GetAttribute("d"));
+        Assert.Equal("Find a service", cut.Find(".app-masthead__title").TextContent.Trim());
+        Assert.DoesNotContain("GOV.UK", cut.Markup);
+        Assert.Empty(cut.FindAll("img"));
+    }
+
+    [Theory]
+    [InlineData(GovUkBrand.Neutral)]
+    [InlineData(GovUkBrand.IStandUK)]
+    [InlineData(GovUkBrand.Nhs)]
+    public void Header_EveryBrandButOfficial_UsesThePluginMasthead(GovUkBrand brand)
+    {
+        var cut = Render<GovUkHeader>(p => p.Add(x => x.Brand, brand));
+
+        Assert.NotNull(cut.Find("header > div.app-masthead > div.app-masthead__row.govuk-width-container > a.app-masthead__title"));
+        Assert.Empty(cut.FindAll(".govuk-header"));
+        Assert.DoesNotContain("govuk-generic-header", cut.Markup);
     }
 
     [Fact]
@@ -186,25 +234,88 @@ public class GovUkBrandTests : BunitContext
         Assert.Equal("GOV.UK", logo.GetAttribute("aria-label"));
         Assert.Equal("0 0 324 60", logo.GetAttribute("viewBox"));
         Assert.Equal("Product", cut.Find(".govuk-header__product-name").TextContent.Trim());
+        Assert.Empty(cut.FindAll(".app-masthead"));
     }
 
     [Theory]
     [InlineData(GovUkBrand.Neutral)]
     [InlineData(GovUkBrand.IStandUK)]
-    public void Footer_NotOfficial_HasNoCrown(GovUkBrand brand)
+    [InlineData(GovUkBrand.Nhs)]
+    public void Footer_NotOfficial_ShowsOnlyTheCallersLicenceAndCopyright(GovUkBrand brand)
     {
-        var cut = Render<GovUkFooter>(p => p.Add(x => x.Brand, brand));
+        var cut = Render<GovUkFooter>(p => p
+            .Add(x => x.Brand, brand)
+            .Add(x => x.LicenceText, "© 2026 Example Council")
+            .Add(x => x.CopyrightText, "Example Council")
+            .Add(x => x.CopyrightUrl, "/copyright"));
 
-        Assert.Empty(cut.FindAll(".govuk-footer__crown"));
+        Assert.Equal("© 2026 Example Council", cut.Find(".govuk-footer__licence-description").TextContent.Trim());
+        var copyright = cut.Find(".govuk-footer__meta-item:not(.govuk-footer__meta-item--grow) a.govuk-footer__link");
+        Assert.Equal("Example Council", copyright.TextContent);
+        Assert.Equal("/copyright", copyright.GetAttribute("href"));
+        // never the crest class, the crown, the OGL statement or Crown copyright
+        Assert.DoesNotContain("govuk-footer__copyright-logo", cut.Markup);
+        Assert.DoesNotContain("govuk-footer__crown", cut.Markup);
+        Assert.DoesNotContain("Open Government Licence", cut.Markup);
+        Assert.DoesNotContain("Crown copyright", cut.Markup);
         Assert.Empty(cut.FindAll("svg"));
     }
 
+    [Theory]
+    [InlineData(GovUkBrand.Neutral)]
+    [InlineData(GovUkBrand.IStandUK)]
+    [InlineData(GovUkBrand.Nhs)]
+    public void Footer_NotOfficial_SaysNothingByDefault(GovUkBrand brand)
+    {
+        var cut = Render<GovUkFooter>(p => p.Add(x => x.Brand, brand));
+
+        Assert.Empty(cut.FindAll(".govuk-footer__licence-description"));
+        Assert.Empty(cut.FindAll("a"));
+        Assert.Empty(cut.FindAll("svg"));
+        Assert.Equal(string.Empty, cut.Find(".govuk-footer__meta").TextContent.Trim());
+    }
+
     [Fact]
-    public void Footer_Official_HasTheCrown()
+    public void Footer_NotOfficial_CopyrightWithoutAUrl_IsPlainText()
+    {
+        var cut = Render<GovUkFooter>(p => p.Add(x => x.CopyrightText, "© 2026 Example Council"));
+
+        Assert.Empty(cut.FindAll("a"));
+        Assert.Contains("© 2026 Example Council", cut.Find(".govuk-footer__meta-item:not(.govuk-footer__meta-item--grow)").TextContent);
+    }
+
+    [Fact]
+    public void Footer_Official_AlwaysShowsTheOpenGovernmentLicenceAndCrownCopyright()
+    {
+        // The caller's own text does not replace them.
+        var cut = Render<GovUkFooter>(p => p
+            .Add(x => x.Brand, GovUkBrand.Official)
+            .Add(x => x.LicenceText, "Our own licence")
+            .Add(x => x.CopyrightText, "Our own copyright"));
+
+        var licence = cut.Find(".govuk-footer__licence-description");
+        Assert.Contains("All content is available under the", licence.TextContent);
+        Assert.Contains("except where otherwise stated", licence.TextContent);
+        var ogl = licence.QuerySelector("a.govuk-footer__link")!;
+        Assert.Equal("Open Government Licence v3.0", ogl.TextContent);
+        Assert.Equal("license", ogl.GetAttribute("rel"));
+        Assert.Equal("https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/", ogl.GetAttribute("href"));
+        Assert.Equal("true", cut.Find("svg.govuk-footer__licence-logo").GetAttribute("aria-hidden"));
+
+        var crown = cut.Find("a.govuk-footer__link.govuk-footer__copyright-logo");
+        Assert.Equal("© Crown copyright", crown.TextContent);
+        Assert.EndsWith("/crown-copyright/", crown.GetAttribute("href"));
+
+        Assert.DoesNotContain("Our own", cut.Markup);
+    }
+
+    [Fact]
+    public void Footer_Official_HasNoCrown_TheCrownIsOnlyInTheHeaderLogo()
     {
         var cut = Render<GovUkFooter>(p => p.Add(x => x.Brand, GovUkBrand.Official));
 
-        Assert.Equal("0 0 64 60", cut.Find("svg.govuk-footer__crown").GetAttribute("viewBox"));
+        Assert.Empty(cut.FindAll(".govuk-footer__crown"));
+        Assert.Single(cut.FindAll("svg"));
     }
 
     [Fact]
@@ -222,16 +333,7 @@ public class GovUkBrandTests : BunitContext
 
     #region The vendored files
 
-    private static string WwwRoot()
-    {
-        var directory = new DirectoryInfo(AppContext.BaseDirectory);
-        while (directory != null && !File.Exists(Path.Combine(directory.FullName, "Blazor.DesignSystem.sln")))
-        {
-            directory = directory.Parent;
-        }
-        Assert.NotNull(directory);
-        return Path.Combine(directory!.FullName, "Blazor.DesignSystem.Components", "wwwroot");
-    }
+    private static string WwwRoot() => VendoredFilesTests.WwwRoot();
 
     [Fact]
     public void BundledGovUkFrontend_Is_6_6_0()
@@ -241,6 +343,30 @@ public class GovUkBrandTests : BunitContext
 
         Assert.Contains("--govuk-frontend-version:\"6.6.0\"", css);
         Assert.StartsWith("const version=\"6.6.0\"", js);
+    }
+
+    [Fact]
+    public void NhsStylesheet_IsTheSameReleaseRecoloured_WithNoFontFile()
+    {
+        var css = File.ReadAllText(Path.Combine(WwwRoot(), "css", "govuk-frontend-nhs.min.css"));
+
+        Assert.Contains("--govuk-frontend-version: \"6.6.0\"", css);
+        Assert.Contains("\"Frutiger W01\",arial,sans-serif", css);
+        Assert.DoesNotContain("@font-face", css);
+        Assert.DoesNotContain("GDS Transport", css);
+    }
+
+    [Fact]
+    public void OfficialStylesheet_HidesTheCrest_AndBundlesNoFont()
+    {
+        var css = System.Text.RegularExpressions.Regex.Replace(
+            File.ReadAllText(Path.Combine(WwwRoot(), "css", "brand-official.css")),
+            @"/\*.*?\*/", string.Empty, System.Text.RegularExpressions.RegexOptions.Singleline);
+
+        Assert.Contains(".govuk-footer__copyright-logo::before", css);
+        Assert.Contains("display: none", css);
+        Assert.DoesNotContain("@font-face", css);
+        Assert.DoesNotContain("url(", css);
     }
 
     [Fact]
@@ -266,6 +392,274 @@ public class GovUkBrandTests : BunitContext
         Assert.DoesNotContain("CharacterCount", imports);
         Assert.DoesNotContain("PasswordInput", imports);
         Assert.DoesNotContain("initAll", imports);
+    }
+
+    #endregion
+
+    #region Warnings
+
+    private CapturingLoggerFactory UseLog()
+    {
+        var log = new CapturingLoggerFactory();
+        Services.AddSingleton<ILoggerFactory>(log);
+        // Its own "once per process" record, so that other tests cannot use it up.
+        Services.AddSingleton(new GovUkBrandWarnings());
+        return log;
+    }
+
+    [Fact]
+    public void RestrictedBrand_FromOptions_IsLoggedOnce()
+    {
+        var log = UseLog();
+        Services.AddGovUkDesignSystem(o => o.Brand = GovUkBrand.Official);
+
+        Render<GovUkHead>();
+        Render<GovUkHeader>();
+        Render<GovUkFooter>();
+        Render<GovUkHeader>();
+
+        var entry = Assert.Single(log.Entries);
+        Assert.Equal(LogLevel.Warning, entry.Level);
+        Assert.StartsWith("Brand 'official': the GOV.UK crown and GDS Transport font are legally restricted to genuine GOV.UK services.", entry.Message);
+        Assert.Contains("GDS Transport is not bundled", entry.Message);
+        Assert.Contains("falls back to Arial", entry.Message);
+    }
+
+    [Fact]
+    public void RestrictedBrand_FromACascadingValue_IsLogged()
+    {
+        var log = UseLog();
+
+        Render<CascadingValue<GovUkBrand?>>(p => p
+            .Add(x => x.Value, GovUkBrand.Nhs)
+            .AddChildContent<GovUkHeader>());
+
+        var message = Assert.Single(log.Warnings);
+        Assert.StartsWith("Brand 'nhs': the NHS identity ('NHS' letters and logo) is restricted to NHS organisations", message);
+        Assert.Contains("permission from NHS England / DHSC", message);
+        Assert.Contains("Frutiger", message);
+    }
+
+    [Fact]
+    public void RestrictedBrand_FromAParameter_IsLogged()
+    {
+        var log = UseLog();
+
+        Render<GovUkFooter>(p => p.Add(x => x.Brand, GovUkBrand.Official));
+
+        Assert.StartsWith("Brand 'official'", Assert.Single(log.Warnings));
+    }
+
+    [Fact]
+    public void RestrictedBrands_AreEachLoggedOnce()
+    {
+        var log = UseLog();
+
+        for (var i = 0; i < 3; i++)
+        {
+            Render<GovUkHeader>(p => p.Add(x => x.Brand, GovUkBrand.Official));
+            Render<GovUkHeader>(p => p.Add(x => x.Brand, GovUkBrand.Nhs));
+        }
+
+        Assert.Equal(2, log.Warnings.Count());
+        Assert.Single(log.Warnings, m => m.StartsWith("Brand 'official'"));
+        Assert.Single(log.Warnings, m => m.StartsWith("Brand 'nhs'"));
+    }
+
+    [Theory]
+    [InlineData(GovUkBrand.Neutral)]
+    [InlineData(GovUkBrand.IStandUK)]
+    public void UnrestrictedBrands_LogNothing(GovUkBrand brand)
+    {
+        var log = UseLog();
+        Services.AddGovUkDesignSystem(o => o.Brand = brand);
+
+        Render<GovUkHead>();
+        Render<GovUkHeader>();
+        Render<GovUkFooter>();
+
+        Assert.Empty(log.Entries);
+    }
+
+    [Fact]
+    public async Task RestrictedBrand_WithNoLoggingRegistered_StillRenders()
+    {
+        var document = await StaticRenderer.RenderAsync<GovUkHeader>(
+            StaticRenderer.Parameters(("Brand", (GovUkBrand?)GovUkBrand.Nhs)));
+
+        Assert.NotNull(document.QuerySelector(".app-masthead--nhs"));
+    }
+
+    [Fact]
+    public void UseBrand_UnknownValue_FallsBackToNeutral_AndIsLoggedByName()
+    {
+        var log = UseLog();
+        Services.AddGovUkDesignSystem(o => o.UseBrand("offical"));
+
+        var cut = Render<GovUkHead>();
+        Render<GovUkHeader>();
+
+        Assert.Contains(Base + "css/overlay-neutral.css", Stylesheets(cut));
+        var message = Assert.Single(log.Warnings);
+        Assert.Equal("Brand value 'offical' is not recognised; using 'neutral'. The values are neutral, istanduk, nhs and official.", message);
+    }
+
+    [Theory]
+    [InlineData("istanduk", GovUkBrand.IStandUK, null)]
+    [InlineData("NHS", GovUkBrand.Nhs, null)]
+    [InlineData("", GovUkBrand.Neutral, null)]
+    [InlineData(null, GovUkBrand.Neutral, null)]
+    [InlineData("gov.uk", GovUkBrand.Neutral, "gov.uk")]
+    public void UseBrand_ReadsSettingValues_AndKeepsAnUnknownOne(string? value, GovUkBrand expected, string? unrecognised)
+    {
+        var options = new GovUkDesignSystemOptions().UseBrand(value);
+
+        Assert.Equal(expected, options.Brand);
+        Assert.Equal(unrecognised, options.UnrecognisedBrandValue);
+    }
+
+    [Fact]
+    public void SettingTheBrandDirectly_ClearsAnEarlierUnknownValue()
+    {
+        var options = new GovUkDesignSystemOptions().UseBrand("gov.uk");
+
+        options.Brand = GovUkBrand.IStandUK;
+
+        Assert.Null(options.UnrecognisedBrandValue);
+    }
+
+    [Fact]
+    public void ParseBrand_WithALogger_NamesAnUnknownValue_ButNotAMissingOne()
+    {
+        var log = new CapturingLoggerFactory();
+        var logger = log.CreateLogger("Blazor.DesignSystem.Components.Branding");
+
+        Assert.Equal(GovUkBrand.Neutral, GovUkBrandExtensions.ParseBrand("crown", logger));
+        Assert.Equal(GovUkBrand.Neutral, GovUkBrandExtensions.ParseBrand(null, logger));
+        Assert.Equal(GovUkBrand.Neutral, GovUkBrandExtensions.ParseBrand(" ", logger));
+        Assert.Equal(GovUkBrand.Nhs, GovUkBrandExtensions.ParseBrand("nhs", logger));
+
+        Assert.Contains("'crown'", Assert.Single(log.Warnings));
+    }
+
+    [Theory]
+    [InlineData("neutral", true, GovUkBrand.Neutral)]
+    [InlineData("nhs", true, GovUkBrand.Nhs)]
+    [InlineData("gov.uk", false, GovUkBrand.Neutral)]
+    [InlineData(null, false, GovUkBrand.Neutral)]
+    public void TryParseBrand_SaysWhetherTheValueWasRecognised(string? value, bool recognised, GovUkBrand expected)
+    {
+        Assert.Equal(recognised, GovUkBrandExtensions.TryParseBrand(value, out var brand));
+        Assert.Equal(expected, brand);
+    }
+
+    [Theory]
+    [InlineData(GovUkBrand.Neutral, false)]
+    [InlineData(GovUkBrand.IStandUK, false)]
+    [InlineData(GovUkBrand.Official, true)]
+    [InlineData(GovUkBrand.Nhs, true)]
+    public void IsRestricted_IsTrueForOfficialAndNhs(GovUkBrand brand, bool expected)
+    {
+        Assert.Equal(expected, brand.IsRestricted());
+    }
+
+    #endregion
+
+    #region Embedded view
+
+    private IEnumerable<string?> HeadScripts(GovUkBrand brand, bool allow)
+    {
+        Services.AddGovUkDesignSystem(o =>
+        {
+            o.Brand = brand;
+            o.AllowEmbeddedView = allow;
+        });
+        return Render<GovUkHead>().FindAll("script").Select(script => script.GetAttribute("src"));
+    }
+
+    [Fact]
+    public void EmbeddedView_IsOffByDefault()
+    {
+        Assert.False(new GovUkDesignSystemOptions().AllowEmbeddedView);
+        Assert.Empty(Render<GovUkHead>().FindAll("script"));
+    }
+
+    [Theory]
+    [InlineData(GovUkBrand.Neutral)]
+    [InlineData(GovUkBrand.IStandUK)]
+    public void EmbeddedView_WhenOn_LoadsTheScriptInTheHead_NotDeferred(GovUkBrand brand)
+    {
+        UseLog();
+        Services.AddGovUkDesignSystem(o =>
+        {
+            o.Brand = brand;
+            o.AllowEmbeddedView = true;
+        });
+
+        var scripts = Render<GovUkHead>().FindAll("script");
+
+        // embed.js first: it decides; embed-forms.js then carries embed=1 through forms.
+        Assert.Equal([Base + "js/embed.js", Base + "js/embed-forms.js"], scripts.Select(script => script.GetAttribute("src")));
+        Assert.All(scripts, script =>
+        {
+            Assert.False(script.HasAttribute("defer"));
+            Assert.False(script.HasAttribute("async"));
+            Assert.False(script.HasAttribute("type"));
+        });
+    }
+
+    [Theory]
+    [InlineData(GovUkBrand.Official, "official")]
+    [InlineData(GovUkBrand.Nhs, "nhs")]
+    public void EmbeddedView_IsIgnoredWithARestrictedBrand_AndSaysSo(GovUkBrand brand, string name)
+    {
+        var log = UseLog();
+
+        Assert.Empty(HeadScripts(brand, allow: true));
+        Render<GovUkHead>();
+
+        var entry = Assert.Single(log.Entries, e => e.Event.Name == "GOVK014W");
+        Assert.Equal(LogLevel.Warning, entry.Level);
+        Assert.Equal(
+            $"[GOVK014W]: AllowEmbeddedView is ignored with brand '{name}': that identity's header and footer belong on every page, so no page offers the embedded view.",
+            entry.Message);
+    }
+
+    [Fact]
+    public void EmbeddedView_Off_WithARestrictedBrand_SaysNothingAboutEmbedding()
+    {
+        var log = UseLog();
+
+        Assert.Empty(HeadScripts(GovUkBrand.Official, allow: false));
+
+        Assert.DoesNotContain(log.Entries, e => e.Event.Name == "GOVK014W");
+    }
+
+    [Fact]
+    public void EmbeddedView_StylesHideTheFurniture_ButNotTheSkipLinkOrContent()
+    {
+        var css = File.ReadAllText(Path.Combine(WwwRoot(), "css", "blazor-design-system.css"));
+        var rule = css[css.IndexOf(".app-embed .govuk-template__header", StringComparison.Ordinal)..];
+        rule = rule[..(rule.IndexOf('}') + 1)];
+
+        Assert.Contains(".app-embed .app-masthead", rule);
+        Assert.Contains(".app-embed .govuk-service-navigation", rule);
+        Assert.Contains(".app-embed .govuk-phase-banner", rule);
+        Assert.Contains(".app-embed .govuk-template__footer", rule);
+        Assert.Contains("display: none", rule);
+        Assert.DoesNotContain("skip-link", rule);
+        Assert.DoesNotContain("govuk-main-wrapper", rule);
+    }
+
+    [Fact]
+    public void EmbeddedView_FormsScript_OnlyActsInTheEmbeddedView()
+    {
+        var script = File.ReadAllText(Path.Combine(WwwRoot(), "js", "embed-forms.js"));
+
+        // It leaves the decision to embed.js: nothing happens unless that set the class.
+        Assert.Contains("if (!embedded()) return;", script);
+        Assert.Contains("url.origin !== window.location.origin", script);
+        Assert.Contains("url.searchParams.set('embed', '1')", script);
     }
 
     #endregion

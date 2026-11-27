@@ -20,7 +20,7 @@ public class GovUkHeaderTests : BunitContext
         var cut = Render<GovUkHeader>();
 
         var header = cut.Find("header.govuk-template__header");
-        Assert.NotNull(header.QuerySelector("div.govuk-generic-header"));
+        Assert.NotNull(header.QuerySelector("div.app-masthead"));
     }
 
     [Fact]
@@ -54,7 +54,7 @@ public class GovUkHeaderTests : BunitContext
         var cut = Render<GovUkHeader>(parameters => parameters
             .Add(p => p.OrganisationName, "My Organisation"));
 
-        Assert.Equal("My Organisation", cut.Find(".govuk-generic-header__homepage-link").TextContent.Trim());
+        Assert.Equal("My Organisation", cut.Find(".app-masthead__title").TextContent.Trim());
     }
 
     [Fact]
@@ -63,16 +63,27 @@ public class GovUkHeaderTests : BunitContext
         var cut = Render<GovUkHeader>(parameters => parameters
             .Add(p => p.ProductName, "Design System"));
 
-        var productName = cut.Find(".govuk-header__product-name");
-        Assert.Equal("Design System", productName.TextContent);
+        Assert.Equal("Design System", cut.Find(".app-masthead__title").TextContent.Trim());
     }
 
     [Fact]
-    public void Header_NoProductName_WhenNotProvided()
+    public void Header_OrganisationAndProductName_AreSeparateWords()
     {
-        var cut = Render<GovUkHeader>();
+        var cut = Render<GovUkHeader>(parameters => parameters
+            .Add(p => p.OrganisationName, "My Organisation")
+            .Add(p => p.ProductName, "Design System"));
 
-        Assert.Throws<Bunit.ElementNotFoundException>(() => cut.Find(".govuk-header__product-name"));
+        Assert.Equal("My Organisation Design System", cut.Find(".app-masthead__title").TextContent.Trim());
+    }
+
+    [Fact]
+    public void Header_Neutral_IsThePluginMasthead_NotTheGenericHeader()
+    {
+        var cut = Render<GovUkHeader>(parameters => parameters.Add(p => p.OrganisationName, "My Organisation"));
+
+        Assert.NotNull(cut.Find("header > div.app-masthead > div.app-masthead__row > a.app-masthead__title"));
+        Assert.DoesNotContain("govuk-generic-header", cut.Markup);
+        Assert.DoesNotContain("app-masthead--nhs", cut.Markup);
     }
 
     [Fact]
@@ -82,7 +93,7 @@ public class GovUkHeaderTests : BunitContext
             .Add(p => p.LogoContent, "<img id=\"logo\" src=\"/logo.svg\" alt=\"Acme\">")
             .Add(p => p.OrganisationName, "Ignored"));
 
-        Assert.Equal("Acme", cut.Find(".govuk-generic-header__homepage-link img#logo").GetAttribute("alt"));
+        Assert.Equal("Acme", cut.Find(".app-masthead__title img#logo").GetAttribute("alt"));
         Assert.DoesNotContain("Ignored", cut.Markup);
     }
 
@@ -92,7 +103,7 @@ public class GovUkHeaderTests : BunitContext
         var cut = Render<GovUkHeader>(parameters => parameters
             .Add(p => p.CssClass, "custom-class"));
 
-        Assert.Contains("custom-class", cut.Find(".govuk-generic-header").ClassName);
+        Assert.Contains("custom-class", cut.Find(".app-masthead").ClassName);
     }
 
     [Fact]
@@ -101,7 +112,7 @@ public class GovUkHeaderTests : BunitContext
         var cut = Render<GovUkHeader>(parameters => parameters
             .AddUnmatched("data-test", "brand-bar"));
 
-        Assert.Equal("brand-bar", cut.Find(".govuk-generic-header").GetAttribute("data-test"));
+        Assert.Equal("brand-bar", cut.Find(".app-masthead").GetAttribute("data-test"));
     }
 
     #endregion
@@ -113,7 +124,7 @@ public class GovUkHeaderTests : BunitContext
     {
         var cut = Render<GovUkHeader>();
 
-        var link = cut.Find(".govuk-generic-header__homepage-link");
+        var link = cut.Find(".app-masthead__title");
         Assert.Equal("/", link.GetAttribute("href"));
     }
 
@@ -123,7 +134,7 @@ public class GovUkHeaderTests : BunitContext
         var cut = Render<GovUkHeader>(parameters => parameters
             .Add(p => p.HomepageUrl, "/home"));
 
-        var link = cut.Find(".govuk-generic-header__homepage-link");
+        var link = cut.Find(".app-masthead__title");
         Assert.Equal("/home", link.GetAttribute("href"));
     }
 
@@ -266,7 +277,7 @@ public class GovUkHeaderTests : BunitContext
             .AddChildContent<GovUkPhaseBanner>(banner => banner.Add(p => p.Tag, "Alpha")));
 
         var children = cut.Find("header").Children;
-        Assert.Contains("govuk-generic-header", children[0].ClassName);
+        Assert.Contains("app-masthead", children[0].ClassName);
         Assert.Contains("govuk-service-navigation", children[1].ClassName);
         Assert.Contains("govuk-phase-banner", children[2].ClassName);
     }
@@ -280,7 +291,7 @@ public class GovUkHeaderTests : BunitContext
     {
         var cut = Render<GovUkHeader>();
 
-        var container = cut.Find(".govuk-generic-header__container");
+        var container = cut.Find(".app-masthead__row");
         Assert.Contains("govuk-width-container", container.ClassName);
     }
 
@@ -290,7 +301,7 @@ public class GovUkHeaderTests : BunitContext
         var cut = Render<GovUkHeader>(parameters => parameters
             .Add(p => p.ContainerClass, "custom-container"));
 
-        var container = cut.Find(".govuk-generic-header__container");
+        var container = cut.Find(".app-masthead__row");
         Assert.Contains("custom-container", container.ClassName);
     }
 

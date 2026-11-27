@@ -24,10 +24,9 @@ public class StaticRenderingTests
 
         var header = Assert.Single(document.QuerySelectorAll("header"));
         Assert.Equal("govuk-template__header", header.ClassName);
-        var link = document.QuerySelector("a.govuk-generic-header__homepage-link")!;
+        var link = document.QuerySelector("a.app-masthead__title")!;
         Assert.Equal("/", link.GetAttribute("href"));
-        Assert.Contains("My organisation", link.TextContent);
-        Assert.Equal("My product", document.QuerySelector(".govuk-header__product-name")!.TextContent.Trim());
+        Assert.Equal("My organisation My product", link.TextContent.Trim());
 
         Assert.DoesNotContain("GOV.UK", html);
         Assert.Empty(document.QuerySelectorAll("svg"));
@@ -67,6 +66,8 @@ public class StaticRenderingTests
             document.QuerySelectorAll(".govuk-footer__inline-list a.govuk-footer__link").Select(a => a.GetAttribute("href")));
         Assert.Contains("Licence statement", document.QuerySelector(".govuk-footer__licence-description")!.TextContent);
         Assert.Empty(document.QuerySelectorAll("svg"));
+        Assert.DoesNotContain("Crown", html);
+        Assert.DoesNotContain("Open Government Licence", html);
         AssertNoInteractivity(html);
     }
 

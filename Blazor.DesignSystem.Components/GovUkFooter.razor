@@ -5,10 +5,6 @@
 <footer class="govuk-template__footer">
 <div class="govuk-footer @CssClass" @attributes="AdditionalAttributes">
     <div class="govuk-width-container">
-        @if (EffectiveBrand == GovUkBrand.Official)
-        {
-            <svg xmlns="http://www.w3.org/2000/svg" focusable="false" role="presentation" viewBox="0 0 64 60" height="30" width="32" fill="currentcolor" class="govuk-footer__crown">@((MarkupString)GovUkLogoMarkup.Crown)</svg>
-        }
         @if (Navigation != null)
         {
             <div class="govuk-footer__navigation">
@@ -29,19 +25,41 @@
                 {
                     @CustomContent
                 }
-                @if (!string.IsNullOrWhiteSpace(LicenceText))
+                @if (EffectiveBrand == GovUkBrand.Official)
+                {
+                    @* The GOV.UK footer: Open Government Licence and Crown copyright, always.
+                       The crest image is not shipped; brand-official.css suppresses it. *@
+                    <svg class="govuk-footer__licence-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 483.2 195.7" height="17" width="41" focusable="false" aria-hidden="true"><path fill="currentColor" d="@GovUkLogoMarkup.OglLogoPath" /></svg>
+                    <span class="govuk-footer__licence-description">
+                        All content is available under the
+                        <a class="govuk-footer__link" rel="license" href="@OpenGovernmentLicenceUrl">Open Government Licence v3.0</a>, except where otherwise stated
+                    </span>
+                }
+                else if (!string.IsNullOrWhiteSpace(LicenceText))
                 {
                     <span class="govuk-footer__licence-description">
                         @((MarkupString)LicenceText)
                     </span>
                 }
             </div>
-            @if (!string.IsNullOrWhiteSpace(CopyrightText))
+            @if (EffectiveBrand == GovUkBrand.Official)
             {
                 <div class="govuk-footer__meta-item">
-                    <a class="govuk-footer__link govuk-footer__copyright-logo" href="@CopyrightUrl">
-                        @CopyrightText
-                    </a>
+                    <a class="govuk-footer__link govuk-footer__copyright-logo" href="@CrownCopyrightUrl">© Crown copyright</a>
+                </div>
+            }
+            else if (!string.IsNullOrWhiteSpace(CopyrightText))
+            {
+                @* Never the crest class: govuk-footer__copyright-logo draws the royal arms. *@
+                <div class="govuk-footer__meta-item">
+                    @if (!string.IsNullOrWhiteSpace(CopyrightUrl))
+                    {
+                        <a class="govuk-footer__link" href="@CopyrightUrl">@CopyrightText</a>
+                    }
+                    else
+                    {
+                        <span>@CopyrightText</span>
+                    }
                 </div>
             }
         </div>
@@ -50,6 +68,12 @@
 </footer>
 
 @code {
+    private const string OpenGovernmentLicenceUrl =
+        "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/";
+
+    private const string CrownCopyrightUrl =
+        "https://www.nationalarchives.gov.uk/information-management/re-using-public-sector-information/uk-government-licensing-framework/crown-copyright/";
+
     /// <summary>
     /// The navigation content (should contain footer navigation sections).
     /// </summary>
@@ -69,19 +93,22 @@
     public RenderFragment? CustomContent { get; set; }
 
     /// <summary>
-    /// The licence text (can contain HTML).
+    /// The licence or copyright statement of the service (can contain HTML). Ignored when the
+    /// brand is <see cref="GovUkBrand.Official"/>, whose footer always states the Open
+    /// Government Licence.
     /// </summary>
     [Parameter]
     public string? LicenceText { get; set; }
 
     /// <summary>
-    /// The copyright text.
+    /// The copyright text, shown beside the licence text. Ignored when the brand is
+    /// <see cref="GovUkBrand.Official"/>, whose footer always says "© Crown copyright".
     /// </summary>
     [Parameter]
     public string? CopyrightText { get; set; }
 
     /// <summary>
-    /// The URL for the copyright link.
+    /// The URL for the copyright link. Without it the copyright text is plain text.
     /// </summary>
     [Parameter]
     public string? CopyrightUrl { get; set; }
