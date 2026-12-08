@@ -1,0 +1,60 @@
+/*
+ * Blazor Design System: the library's own rules, loaded after the GOV.UK Frontend
+ * stylesheet and before the brand overlays.
+ *
+ * The masthead is the brand bar GovUkHeader renders for the neutral, istanduk and nhs
+ * brands. Its class names and base rules follow the masthead of the iStandUK DITA plugin
+ * (org.istanduk.gov-uk, resource/css/plugin.css) so that the plugin's overlay-istanduk.css
+ * and overlay-nhs.css apply here unchanged. The plugin never names the restricted GOV.UK
+ * typeface in its own rules, and neither does this file.
+ */
+
+/* ===== Masthead (neutral) ===== */
+
+.app-masthead {
+  background: #0b0c0c;
+  padding: 15px 0;
+  font-family: arial, sans-serif;
+}
+
+.app-masthead__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 15px;
+}
+
+.app-masthead__title {
+  color: #ffffff;
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.25;
+  text-decoration: none;
+}
+
+.app-masthead__title:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+  text-underline-offset: 0.1em;
+}
+
+.app-masthead__title:focus {
+  color: #0b0c0c;
+  background-color: #ffdd00;
+  box-shadow: 0 -2px #ffdd00, 0 4px #0b0c0c;
+  outline: 3px solid transparent;
+  text-decoration: none;
+}
+
+/* ===== Embedded view =====
+ * Set by embed.js on a framed page opened with ?embed=1 (AllowEmbeddedView): the content
+ * alone. The skip link stays, and an app's stylesheet can build on .app-embed. */
+.app-embed .govuk-template__header,
+.app-embed .app-masthead,
+.app-embed .govuk-service-navigation,
+.app-embed .govuk-phase-banner,
+.app-embed .govuk-template__footer,
+.app-embed .govuk-footer {
+  display: none;
+}

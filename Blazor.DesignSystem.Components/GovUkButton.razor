@@ -14,10 +14,6 @@
     {
         buttonClass += " govuk-button--start";
     }
-    if (Disabled)
-    {
-        buttonClass += " govuk-button--disabled";
-    }
     if (!string.IsNullOrWhiteSpace(CssClass))
     {
         buttonClass += $" {CssClass}";
@@ -31,10 +27,19 @@
        draggable="false" 
        class="@buttonClass" 
        data-module="govuk-button"
+       data-prevent-double-click="@(PreventDoubleClick ? "true" : null)"
        @attributes="AdditionalAttributes">
         @if (ChildContent != null)
         {
-            @ChildContent
+            @* GOV.UK Frontend 6.4: HTML in a start button is wrapped in a span. *@
+            @if (IsStart)
+            {
+                <span>@ChildContent</span>
+            }
+            else
+            {
+                @ChildContent
+            }
         }
         else
         {
@@ -54,12 +59,22 @@ else
             class="@buttonClass" 
             disabled="@Disabled"
             aria-disabled="@(Disabled ? "true" : null)"
+            name="@Name"
+            value="@Value"
             data-module="govuk-button"
+            data-prevent-double-click="@(PreventDoubleClick ? "true" : null)"
             @onclick="HandleClick"
             @attributes="AdditionalAttributes">
         @if (ChildContent != null)
         {
-            @ChildContent
+            @if (IsStart)
+            {
+                <span>@ChildContent</span>
+            }
+            else
+            {
+                @ChildContent
+            }
         }
         else
         {
@@ -104,6 +119,25 @@ else
     /// </summary>
     [Parameter]
     public string Type { get; set; } = "submit";
+
+    /// <summary>
+    /// The name submitted with the form when this button is the one pressed.
+    /// </summary>
+    [Parameter]
+    public string? Name { get; set; }
+
+    /// <summary>
+    /// The value submitted with the form when this button is the one pressed.
+    /// </summary>
+    [Parameter]
+    public string? Value { get; set; }
+
+    /// <summary>
+    /// Ignore a second click within a second of the first, so a form is not submitted twice.
+    /// Needs GOV.UK Frontend's script.
+    /// </summary>
+    [Parameter]
+    public bool PreventDoubleClick { get; set; }
 
     /// <summary>
     /// Whether the button is disabled.

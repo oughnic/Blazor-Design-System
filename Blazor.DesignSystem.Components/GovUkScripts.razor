@@ -1,0 +1,23 @@
+@namespace Blazor.DesignSystem.Components
+@inherits GovUkBrandedComponentBase
+
+<script type="module" src="@Asset("js/govuk-init.js")"></script>
+@if (IncludeBlazorHelpers)
+{
+    <script src="@Asset("js/govuk-accessibility.js")"></script>
+}
+
+@code {
+    // Place at the end of <body>. Loads GOV.UK Frontend's own script as a module and
+    // initialises every component on the page; it keeps working across Blazor's enhanced
+    // navigation. Pages work without it: it only adds the enhancements (menu toggle,
+    // conditional reveals, error summary focus and so on).
+
+    /// <summary>
+    /// Also load <c>govuk-accessibility.js</c>, the JS interop helpers that the interactive
+    /// error summary and cookie banner call. A site with no interactive render mode can turn
+    /// this off.
+    /// </summary>
+    [Parameter]
+    public bool IncludeBlazorHelpers { get; set; } = true;
+}

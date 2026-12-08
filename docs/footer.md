@@ -2,6 +2,8 @@
 
 The footer provides copyright, licensing and other information about your service.
 
+> **GOV.UK Frontend 6.** The component renders the page's one `<footer class="govuk-template__footer">` element with the footer inside it. The footer follows the [brand](static-rendering-and-branding.md#the-footer). With `official` it always shows the Open Government Licence statement and "© Crown copyright", and ignores `LicenceText`, `CopyrightText` and `CopyrightUrl`. With every other brand it shows only the text you pass and never the crest, so the Open Government Licence and Crown copyright examples below are only right for a GOV.UK service: use your own licence and copyright text, for example `LicenceText="© 2026 Example Council"`. No crown or crest image is drawn in the footer for any brand.
+
 ## Components
 
 | Component | Description |

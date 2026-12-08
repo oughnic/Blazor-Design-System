@@ -1,8 +1,7 @@
 @namespace Blazor.DesignSystem.Components
-@using System.Threading
 
 @{
-    var itemId = !string.IsNullOrWhiteSpace(Id) ? Id : $"{Checkboxes?.Name}-{Index}";
+    var itemId = !string.IsNullOrWhiteSpace(Id) ? Id : (Index <= 1 ? Checkboxes?.Name ?? string.Empty : $"{Checkboxes?.Name}-{Index}");
 }
 
 <div class="govuk-checkboxes__item">
@@ -15,7 +14,8 @@
            disabled="@Disabled"
            @onchange="HandleChange"
            aria-describedby="@GetAriaDescribedBy(itemId)"
-           aria-controls="@(HasConditional && ConditionalContent != null ? $"conditional-{itemId}" : null)">
+           aria-controls="@(HasConditional && ConditionalContent != null ? $"conditional-{itemId}" : null)"
+           data-aria-controls="@(HasConditional && ConditionalContent != null ? $"conditional-{itemId}" : null)">
     <label class="govuk-label govuk-checkboxes__label" for="@itemId">
         @if (ChildContent != null)
         {
@@ -41,7 +41,6 @@
 }
 
 @code {
-    private static int _globalIndex = 0;
     private int Index { get; set; }
 
     [CascadingParameter]
@@ -99,7 +98,9 @@
 
     protected override void OnInitialized()
     {
-        Index = Interlocked.Increment(ref _globalIndex);
+        // Position within the group, so ids are the same on every request: the first item
+        // takes the group's name (the id an error summary links to), then name-2, name-3.
+        Index = Checkboxes?.NextItemIndex() ?? 0;
     }
 
     private async Task HandleChange(ChangeEventArgs e)

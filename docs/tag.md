@@ -26,11 +26,11 @@ Use the tag component to show users the status of something.
 | (default/blue) | Active, in progress |
 | `grey` | Inactive, not started |
 | `green` | Success, completed |
-| `turquoise` | Alternative success |
-| `blue` | Default, active |
-| `light-blue` | New, updated |
+| `teal` | Alternative success (was `turquoise`, still accepted) |
+| `blue` | Same as the default: GOV.UK Frontend 6 has no blue modifier |
+| `light-blue` | Removed in GOV.UK Frontend 6; renders the default blue tag |
 | `purple` | Received, sent |
-| `pink` | Beta, experimental |
+| `magenta` | Beta, experimental (was `pink`, still accepted) |
 | `red` | Urgent, error |
 | `orange` | Warning, declined |
 | `yellow` | Pending, delayed |
@@ -55,7 +55,7 @@ Use the tag component to show users the status of something.
 ### Status Examples
 
 ```razor
-<GovUkTag Text="New" Color="light-blue" />
+<GovUkTag Text="New" />
 <GovUkTag Text="In progress" />
 <GovUkTag Text="Awaiting review" Color="purple" />
 <GovUkTag Text="Approved" Color="green" />
@@ -106,8 +106,8 @@ Use the tag component to show users the status of something.
 
 ```razor
 <ul class="govuk-list">
-    <li><GovUkTag Text="Alpha" Color="pink" /> - Testing phase</li>
-    <li><GovUkTag Text="Beta" Color="pink" /> - Public testing</li>
+    <li><GovUkTag Text="Alpha" Color="magenta" /> - Testing phase</li>
+    <li><GovUkTag Text="Beta" Color="magenta" /> - Public testing</li>
     <li><GovUkTag Text="Live" Color="green" /> - Full release</li>
 </ul>
 ```

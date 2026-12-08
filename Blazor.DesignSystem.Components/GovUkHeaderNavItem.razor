@@ -1,25 +1,8 @@
 @namespace Blazor.DesignSystem.Components
 
-@{
-    var itemClass = "govuk-header__navigation-item";
-    if (IsActive)
-    {
-        itemClass += " govuk-header__navigation-item--active";
-    }
-}
-
-<li class="@itemClass">
-    <a class="govuk-header__link" href="@Href" @attributes="AdditionalAttributes">
-        @if (ChildContent != null)
-        {
-            @ChildContent
-        }
-        else
-        {
-            @Text
-        }
-    </a>
-</li>
+@* GOV.UK Frontend 6 removed navigation from the header; the items now live in the
+   service navigation. This component is kept so existing pages still work. *@
+<GovUkServiceNavigationItem Href="@Href" Text="@Text" IsActive="@IsActive" ChildContent="@ChildContent" AdditionalAttributes="@AdditionalAttributes" />
 
 @code {
     /// <summary>

@@ -1,0 +1,232 @@
+@page "/static-demo"
+@layout Layout.StaticLayout
+@using Blazor.DesignSystem.Components
+
+@* No @rendermode: this page is static server rendering only. The form is a plain HTML
+   form posted back to this page; nothing here needs a Blazor connection or any script. *@
+
+<PageTitle>@(errors.Count > 0 ? "Error: " : "")Find a local service - static rendering demo</PageTitle>
+
+<GovUkBackLink Href="/" Text="Back to home" />
+
+<GovUkBreadcrumbs>
+    <GovUkBreadcrumbsItem Href="/" Text="Home" />
+    <GovUkBreadcrumbsItem Href="/components" Text="Components" />
+    <GovUkBreadcrumbsItem Text="Static rendering demo" IsCurrentPage="true" />
+</GovUkBreadcrumbs>
+
+<main class="govuk-main-wrapper" id="main-content">
+    <div class="govuk-grid-row">
+        <div class="govuk-grid-column-two-thirds">
+
+            @if (errors.Count > 0)
+            {
+                <GovUkErrorSummary Errors="@errors" />
+            }
+
+            @if (submitted && errors.Count == 0)
+            {
+                <GovUkNotificationBanner Type="success" Title="Success" TitleId="search-saved-title">
+                    <h3 class="govuk-notification-banner__heading">Your search was submitted</h3>
+                    <p class="govuk-body">The form was posted as a plain HTML form and read on the server.</p>
+                </GovUkNotificationBanner>
+
+                <h2 class="govuk-heading-m">What the server received</h2>
+                <GovUkSummaryList>
+                    <GovUkSummaryListRow>
+                        <Key>Keyword</Key>
+                        <Value>@Keyword</Value>
+                        <Actions><a class="govuk-link" href="@Here#keyword">Change<span class="govuk-visually-hidden"> keyword</span></a></Actions>
+                    </GovUkSummaryListRow>
+                    <GovUkSummaryListRow>
+                        <Key>Distance</Key>
+                        <Value>@(string.IsNullOrEmpty(Distance) ? "Any distance" : $"Within {Distance} miles")</Value>
+                        <Actions><a class="govuk-link" href="@Here#distance">Change<span class="govuk-visually-hidden"> distance</span></a></Actions>
+                    </GovUkSummaryListRow>
+                    <GovUkSummaryListRow>
+                        <Key>Cost</Key>
+                        <Value>@Cost</Value>
+                        <Actions><a class="govuk-link" href="@Here#Cost">Change<span class="govuk-visually-hidden"> cost</span></a></Actions>
+                    </GovUkSummaryListRow>
+                    <GovUkSummaryListRow NoActions="true">
+                        <Key>Maximum cost</Key>
+                        <Value>@(string.IsNullOrWhiteSpace(MaxCost) ? "Not given" : MaxCost)</Value>
+                    </GovUkSummaryListRow>
+                    <GovUkSummaryListRow>
+                        <Key>Who it is for</Key>
+                        <Value>@(Audience is { Length: > 0 } ? string.Join(", ", Audience) : "Anyone")</Value>
+                        <Actions><a class="govuk-link" href="@Here#Audience">Change<span class="govuk-visually-hidden"> who it is for</span></a></Actions>
+                    </GovUkSummaryListRow>
+                </GovUkSummaryList>
+            }
+            else if (!submitted)
+            {
+                <GovUkNotificationBanner TitleId="demo-banner-title">
+                    <p class="govuk-notification-banner__heading">
+                        This page has no render mode. Turn scripts off and it still works.
+                    </p>
+                </GovUkNotificationBanner>
+            }
+
+            <h1 class="govuk-heading-xl">Find a local service</h1>
+
+            <GovUkInsetText>
+                Results are examples only. Page @Page of 3.
+            </GovUkInsetText>
+
+            <form method="post" action="@Here" @formname="search" @onsubmit="Submit" novalidate>
+                <AntiforgeryToken />
+
+                <GovUkInput Id="keyword"
+                            Name="Keyword"
+                            Label="What are you looking for?"
+                            LabelCssClass="govuk-label--m"
+                            Hint="For example, debt advice or a lunch club"
+                            Value="@Keyword"
+                            Width="two-thirds"
+                            HasError="@HasError("keyword")"
+                            ErrorMessage="@ErrorFor("keyword")" />
+
+                <GovUkSelect Id="distance"
+                             Name="Distance"
+                             Label="Distance"
+                             Value="@Distance">
+                    <GovUkSelectItem Value="" Text="Any distance" />
+                    <GovUkSelectItem Value="1" Text="Within 1 mile" />
+                    <GovUkSelectItem Value="5" Text="Within 5 miles" />
+                    <GovUkSelectItem Value="10" Text="Within 10 miles" />
+                </GovUkSelect>
+
+                <GovUkRadios Name="Cost"
+                             Legend="Cost"
+                             LegendCssClass="govuk-fieldset__legend--m"
+                             Hint="Select one option"
+                             SelectedValue="@Cost"
+                             HasError="@HasError("Cost")"
+                             ErrorMessage="@ErrorFor("Cost")">
+                    <GovUkRadioItem Value="free" Label="Free services only" />
+                    <GovUkRadioItem Value="paid" Label="Include services that charge" HasConditional="true">
+                        <ConditionalContent>
+                            <GovUkInput Id="max-cost"
+                                        Name="MaxCost"
+                                        Label="Most you could pay for a session, in pounds"
+                                        Value="@MaxCost"
+                                        Width="5"
+                                        InputMode="numeric"
+                                        Spellcheck="false" />
+                        </ConditionalContent>
+                    </GovUkRadioItem>
+                </GovUkRadios>
+
+                <GovUkCheckboxes Name="Audience"
+                                 Legend="Who is it for?"
+                                 LegendCssClass="govuk-fieldset__legend--m"
+                                 Hint="Select all that apply"
+                                 SelectedValues="@(Audience?.ToList())">
+                    <GovUkCheckboxItem Value="children" Label="Children and young people" />
+                    <GovUkCheckboxItem Value="adults" Label="Adults" />
+                    <GovUkCheckboxItem Value="carers" Label="Carers" Hint="People who look after someone else" />
+                </GovUkCheckboxes>
+
+                <GovUkDetails Summary="Help with choosing who it is for">
+                    Leave every box empty to see services for anyone. Opening and closing this
+                    is the browser's own behaviour, so it works with scripts off.
+                </GovUkDetails>
+
+                <div class="govuk-button-group">
+                    <GovUkButton Text="Search" PreventDoubleClick="true" />
+                    <GovUkButton Text="Clear the form" Href="@Here" IsSecondary="true" />
+                </div>
+            </form>
+
+            <h2 class="govuk-heading-l">Example results</h2>
+
+            <GovUkWarningText>
+                Check opening times with the service before you travel.
+            </GovUkWarningText>
+
+            <table class="govuk-table">
+                <caption class="govuk-table__caption govuk-visually-hidden">Example services and their status</caption>
+                <thead class="govuk-table__head">
+                    <tr class="govuk-table__row">
+                        <th scope="col" class="govuk-table__header">Service</th>
+                        <th scope="col" class="govuk-table__header">Status</th>
+                    </tr>
+                </thead>
+                <tbody class="govuk-table__body">
+                    @foreach (var (name, status, colour) in Results)
+                    {
+                        <tr class="govuk-table__row">
+                            <td class="govuk-table__cell">@name (page @Page)</td>
+                            <td class="govuk-table__cell"><GovUkTag Text="@status" Color="@colour" /></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+
+            <GovUkPagination PreviousHref="@(Page > 1 ? PageUrl(Page - 1) : null)"
+                             NextHref="@(Page < 3 ? PageUrl(Page + 1) : null)">
+                <PageItems>
+                    @for (var number = 1; number <= 3; number++)
+                    {
+                        <GovUkPaginationItem Number="@number" Href="@PageUrl(number)" IsCurrent="@(number == Page)" />
+                    }
+                </PageItems>
+            </GovUkPagination>
+
+        </div>
+    </div>
+</main>
+
+@code {
+    private static readonly (string Name, string Status, string? Colour)[] Results =
+    [
+        ("Riverside advice centre", "Open now", "green"),
+        ("Tuesday lunch club", "Waiting list", "yellow"),
+        ("Carers drop-in", "New", null),
+        ("Youth counselling", "Referral only", "purple"),
+        ("Money and debt helpline", "Closed", "grey")
+    ];
+
+    private readonly List<GovUkErrorSummary.ErrorItem> errors = [];
+    private bool submitted;
+
+    [CascadingParameter]
+    private HttpContext? HttpContext { get; set; }
+
+    // The names match the name attributes of the form controls.
+    [SupplyParameterFromForm(FormName = "search")] private string? Keyword { get; set; }
+    [SupplyParameterFromForm(FormName = "search")] private string? Distance { get; set; }
+    [SupplyParameterFromForm(FormName = "search")] private string? Cost { get; set; }
+    [SupplyParameterFromForm(FormName = "search")] private string? MaxCost { get; set; }
+    [SupplyParameterFromForm(FormName = "search")] private string[]? Audience { get; set; }
+
+    [SupplyParameterFromQuery(Name = "page")] private int? PageNumber { get; set; }
+    [SupplyParameterFromQuery(Name = "brand")] private string? BrandOverride { get; set; }
+
+    private int Page => Math.Clamp(PageNumber ?? 1, 1, 3);
+
+    // Links and the form keep the demo's ?brand= override, if there is one.
+    private string BrandQuery => string.IsNullOrWhiteSpace(BrandOverride) ? "" : $"brand={Uri.EscapeDataString(BrandOverride)}";
+    private string Here => BrandQuery.Length > 0 ? $"/static-demo?{BrandQuery}" : "/static-demo";
+    private string PageUrl(int number) => BrandQuery.Length > 0 ? $"/static-demo?page={number}&{BrandQuery}" : $"/static-demo?page={number}";
+
+    private bool HasError(string fieldId) => errors.Any(e => e.FieldId == fieldId);
+    private string? ErrorFor(string fieldId) => errors.FirstOrDefault(e => e.FieldId == fieldId)?.Message;
+
+    private void Submit()
+    {
+        submitted = true;
+
+        if (string.IsNullOrWhiteSpace(Keyword))
+        {
+            errors.Add(new() { FieldId = "keyword", Message = "Enter what you are looking for" });
+        }
+
+        if (string.IsNullOrWhiteSpace(Cost))
+        {
+            // The first radio takes the group's name as its id.
+            errors.Add(new() { FieldId = "Cost", Message = "Select whether to include services that charge" });
+        }
+    }
+}

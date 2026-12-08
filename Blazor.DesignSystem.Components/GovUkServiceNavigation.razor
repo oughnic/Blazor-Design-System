@@ -1,0 +1,153 @@
+@namespace Blazor.DesignSystem.Components
+
+@{
+    var rootClass = "govuk-service-navigation";
+    if (IsInverse)
+    {
+        rootClass += " govuk-service-navigation--inverse";
+    }
+    if (!string.IsNullOrWhiteSpace(CssClass))
+    {
+        rootClass += $" {CssClass}";
+    }
+}
+
+@* A service name makes this a landmark of its own; navigation alone is already one (<nav>). *@
+@if (HasServiceName)
+{
+    <section aria-label="@AriaLabel" class="@rootClass" data-module="govuk-service-navigation" @attributes="AdditionalAttributes">
+        @Inner
+    </section>
+}
+else
+{
+    <div class="@rootClass" data-module="govuk-service-navigation" @attributes="AdditionalAttributes">
+        @Inner
+    </div>
+}
+
+@code {
+    private bool HasServiceName => !string.IsNullOrWhiteSpace(ServiceName);
+
+    private RenderFragment Inner => @<div class="@ContainerClass">
+        @StartSlot
+        <div class="govuk-service-navigation__container">
+            @if (HasServiceName)
+            {
+                <span class="govuk-service-navigation__service-name">
+                    @if (!string.IsNullOrWhiteSpace(ServiceUrl))
+                    {
+                        <a href="@ServiceUrl" class="govuk-service-navigation__link">@ServiceName</a>
+                    }
+                    else
+                    {
+                        <span class="govuk-service-navigation__text">@ServiceName</span>
+                    }
+                </span>
+            }
+            @if (ChildContent != null)
+            {
+                <nav aria-label="@NavigationLabel" class="govuk-service-navigation__wrapper">
+                    @if (ShowMenuButton)
+                    {
+                        @* Hidden until GOV.UK Frontend's script shows it on narrow screens.
+                           Without the script the list below simply stays visible. *@
+                        <button type="button" class="govuk-service-navigation__toggle govuk-js-service-navigation-toggle" aria-controls="@NavigationId" hidden aria-hidden="true">
+                            @MenuButtonText
+                        </button>
+                    }
+                    <ul class="govuk-service-navigation__list" id="@NavigationId">
+                        @ChildContent
+                    </ul>
+                </nav>
+            }
+        </div>
+        @EndSlot
+    </div>;
+
+    /// <summary>
+    /// The name of the service, shown before the navigation links.
+    /// </summary>
+    [Parameter]
+    public string? ServiceName { get; set; }
+
+    /// <summary>
+    /// The URL the service name links to. Leave unset for plain text.
+    /// </summary>
+    [Parameter]
+    public string? ServiceUrl { get; set; }
+
+    /// <summary>
+    /// The navigation items (GovUkServiceNavigationItem components).
+    /// </summary>
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    /// <summary>
+    /// Content placed before the service name and navigation.
+    /// </summary>
+    [Parameter]
+    public RenderFragment? StartSlot { get; set; }
+
+    /// <summary>
+    /// Content placed after the service name and navigation.
+    /// </summary>
+    [Parameter]
+    public RenderFragment? EndSlot { get; set; }
+
+    /// <summary>
+    /// The aria-label of the landmark when there is a service name. Defaults to "Service information".
+    /// </summary>
+    [Parameter]
+    public string AriaLabel { get; set; } = "Service information";
+
+    /// <summary>
+    /// The aria-label of the navigation. Defaults to "Menu".
+    /// </summary>
+    [Parameter]
+    public string NavigationLabel { get; set; } = "Menu";
+
+    /// <summary>
+    /// The id of the navigation list, which the menu button controls. Defaults to "navigation".
+    /// Change it if the page has two service navigations.
+    /// </summary>
+    [Parameter]
+    public string NavigationId { get; set; } = "navigation";
+
+    /// <summary>
+    /// The text of the menu button shown on narrow screens. Defaults to "Menu".
+    /// </summary>
+    [Parameter]
+    public string MenuButtonText { get; set; } = "Menu";
+
+    /// <summary>
+    /// Whether to include the menu button for narrow screens. It appears only when
+    /// GOV.UK Frontend's script is running.
+    /// </summary>
+    [Parameter]
+    public bool ShowMenuButton { get; set; } = true;
+
+    /// <summary>
+    /// Whether to use the inverse (light text on the brand colour) style.
+    /// </summary>
+    [Parameter]
+    public bool IsInverse { get; set; }
+
+    /// <summary>
+    /// The container CSS class. Defaults to "govuk-width-container".
+    /// </summary>
+    [Parameter]
+    public string ContainerClass { get; set; } = "govuk-width-container";
+
+    /// <summary>
+    /// Additional CSS classes to apply.
+    /// </summary>
+    [Parameter]
+    public string? CssClass { get; set; }
+
+    /// <summary>
+    /// Additional HTML attributes to apply.
+    /// </summary>
+    [Parameter(CaptureUnmatchedValues = true)]
+    public Dictionary<string, object>? AdditionalAttributes { get; set; }
+}

@@ -18,21 +18,34 @@ Install-Package Blazor.DesignSystem.Components
 
 ## Getting Started
 
-### 1. Add the GOV.UK Frontend CSS
+### 1. Add the stylesheets and scripts
 
-Add the bundled GOV.UK Frontend CSS to your `App.razor` or `_Host.cshtml`:
+Add them to your `App.razor`:
 
-```html
-<link rel="stylesheet" href="_content/GovUK.Blazor.DesignSystem.Components/css/govuk-frontend.css" />
+```razor
+<head>
+    ...
+    <GovUkHead />
+</head>
+<body class="govuk-template__body">
+    <Routes />
+    <GovUkScripts />
+</body>
 ```
 
-This CSS file is bundled with the package and includes all necessary GOV.UK Design System styles, fonts, and images.
+`GovUkHead` emits the bundled GOV.UK Frontend 6.6.0 stylesheet and the overlay for the brand in effect. `GovUkScripts` loads GOV.UK Frontend's own script, so that components work without a Blazor connection, and the JavaScript helper the interactive error summary and cookie banner use.
 
-Optionally, you can also include the accessibility JavaScript helper for focus management:
+The default brand is `neutral`: system fonts, no crown and no "GOV.UK". The other brands are `istanduk`, `nhs` and `official`. The crown, the GOV.UK wordmark and GDS Transport may only be used by genuine GOV.UK services, and the NHS identity only by NHS organisations: choose `official` or `nhs` only if you are one, and expect a warning in the log when you do. The package ships no GDS Transport or Frutiger font file and no crest image, for any brand. To choose a brand:
 
-```html
-<script src="_content/GovUK.Blazor.DesignSystem.Components/js/govuk-accessibility.js"></script>
+```csharp
+builder.Services.AddGovUkDesignSystem(options => options.Brand = GovUkBrand.IStandUK);
+// or, from configuration (an unrecognised value gives neutral and is logged):
+builder.Services.AddGovUkDesignSystem(options => options.UseBrand(builder.Configuration["Brand"]));
 ```
+
+Licence: the package is `MIT AND Apache-2.0`. The library's own code and GOV.UK Frontend are MIT; the brand overlays copied from the iStandUK DITA plugin are Apache-2.0. `THIRD-PARTY-NOTICES.md` in the package lists them.
+
+See [Static rendering, scripts and brands](https://github.com/oughnic/Blazor-Design-System/blob/main/docs/static-rendering-and-branding.md) for the brands, the embedded view, forms without scripts and Blazor's enhanced navigation.
 
 ### 2. Add the namespace
 
@@ -131,7 +144,9 @@ Components support Blazor's render modes:
 - **Interactive Server**: Components use SignalR for interactivity
 - **Interactive WebAssembly**: Components run in the browser
 
-For interactive components (Accordion, Tabs, etc.), add `@rendermode InteractiveServer` or `@rendermode InteractiveWebAssembly` to your page.
+These components work with no render mode, and with scripts off: header, footer, service navigation, skip link, phase banner, input, button, checkboxes, radios, select, details, tag, summary list, pagination, breadcrumbs, back link, inset text, warning text, notification banner and error summary. See [Static rendering, scripts and brands](https://github.com/oughnic/Blazor-Design-System/blob/main/docs/static-rendering-and-branding.md).
+
+Accordion, Tabs, Character count, Password input and the cookie banner are driven by Blazor event handlers: add `@rendermode InteractiveServer` or `@rendermode InteractiveWebAssembly` to the page that uses them.
 
 ## Accessibility
 
@@ -159,7 +174,7 @@ This project is a derivative work based on the [GOV.UK Design System](https://de
 
 ## License
 
-MIT License - see [LICENSE.txt](https://github.com/oughnic/Blazor-Design-System/blob/main/LICENSE.txt) for details.
+`MIT AND Apache-2.0`. The library's own code is MIT - see [LICENSE.txt](https://github.com/oughnic/Blazor-Design-System/blob/main/LICENSE.txt). The brand overlays and `embed.js`, copied unchanged from the iStandUK DITA plugin, are Apache-2.0. `THIRD-PARTY-NOTICES.md` and the `licenses` folder in the package list every third-party file and give the licence texts.
 
 ## Links
 

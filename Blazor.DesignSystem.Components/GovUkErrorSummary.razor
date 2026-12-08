@@ -1,5 +1,6 @@
 @namespace Blazor.DesignSystem.Components
 @inject IJSRuntime JSRuntime
+@inject IServiceProvider Services
 
 <div @ref="_errorSummaryElement"
      class="govuk-error-summary @CssClass" 
@@ -28,7 +29,7 @@
                         <li>
                             @if (!string.IsNullOrWhiteSpace(error.FieldId))
                             {
-                                <a href="#@error.FieldId" @onclick="@(() => HandleErrorClick(error.FieldId))" @onclick:preventDefault>@error.Message</a>
+                                <a href="@FragmentLinks.Resolve(Services, "#" + error.FieldId)" @onclick="@(() => HandleErrorClick(error.FieldId))" @onclick:preventDefault>@error.Message</a>
                             }
                             else
                             {

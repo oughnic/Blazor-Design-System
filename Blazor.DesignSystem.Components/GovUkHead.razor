@@ -1,0 +1,54 @@
+@namespace Blazor.DesignSystem.Components
+@inherits GovUkBrandedComponentBase
+
+@* Order matters: GOV.UK Frontend first, then the library's own rules, then the brand overlays.
+   The sets are those of the iStandUK DITA plugin (xsl/template.xsl, generateCssLinks). *@
+@if (EffectiveBrand == GovUkBrand.Nhs)
+{
+    <link rel="stylesheet" href="@Asset("css/govuk-frontend-nhs.min.css")" />
+}
+else
+{
+    <link rel="stylesheet" href="@Asset("css/govuk-frontend.min.css")" />
+}
+<link rel="stylesheet" href="@Asset("css/blazor-design-system.css")" />
+@switch (EffectiveBrand)
+{
+    case GovUkBrand.Official:
+        <link rel="stylesheet" href="@Asset("css/brand-official.css")" />
+        break;
+    case GovUkBrand.Nhs:
+        <link rel="stylesheet" href="@Asset("css/overlay-nhs.css")" />
+        break;
+    case GovUkBrand.IStandUK:
+        <link rel="stylesheet" href="@Asset("css/overlay-neutral.css")" />
+        <link rel="stylesheet" href="@Asset("css/overlay-istanduk.css")" />
+        break;
+    default:
+        <link rel="stylesheet" href="@Asset("css/overlay-neutral.css")" />
+        break;
+}
+@if (EmbeddedViewOffered)
+{
+    @* In the head and not deferred, so a framed page never shows its header first. *@
+    <script src="@Asset("js/embed.js")"></script>
+    @* The library's own addition: carries embed=1 through forms. *@
+    <script src="@Asset("js/embed-forms.js")"></script>
+}
+
+@code {
+    // Place inside <head>. Emits the stylesheets for the brand in effect:
+    //   neutral   GOV.UK Frontend + overlay-neutral.css (system fonts, no crown)
+    //   istanduk  the neutral set + overlay-istanduk.css
+    //   nhs       GOV.UK Frontend recoloured to the NHS palette + overlay-nhs.css
+    //   official  GOV.UK Frontend + brand-official.css (no font or crest file is shipped)
+    // and, when GovUkDesignSystemOptions.AllowEmbeddedView is on and the brand is neutral or
+    // istanduk, the script for the embedded view.
+
+    /// <inheritdoc />
+    protected override void OnParametersSet()
+    {
+        base.OnParametersSet();
+        ReportEmbeddedViewIgnored();
+    }
+}

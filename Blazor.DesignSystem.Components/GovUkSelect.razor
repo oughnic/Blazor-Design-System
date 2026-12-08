@@ -21,13 +21,15 @@
     }
     <select class="govuk-select @(HasError ? "govuk-select--error" : "") @SelectCssClass" 
             id="@Id" 
-            name="@Name"
+            name="@(Name ?? Id)"
             disabled="@Disabled"
             aria-describedby="@GetAriaDescribedBy()"
             aria-invalid="@(HasError ? "true" : null)"
             @onchange="HandleChange"
             @attributes="AdditionalAttributes">
-        @ChildContent
+        <CascadingValue Value="_context">
+            @ChildContent
+        </CascadingValue>
     </select>
 </div>
 
@@ -39,7 +41,7 @@
     public string Id { get; set; } = $"select-{Guid.NewGuid():N}";
 
     /// <summary>
-    /// The name attribute for the select.
+    /// The name the value is submitted under in a form. Defaults to the Id.
     /// </summary>
     [Parameter]
     public string? Name { get; set; }
@@ -63,7 +65,9 @@
     public string? Hint { get; set; }
 
     /// <summary>
-    /// The currently selected value.
+    /// The currently selected value. A GovUkSelectItem with this value is rendered as
+    /// selected, including under static server rendering. Literal option elements are not
+    /// changed: give those their own selected attribute.
     /// </summary>
     [Parameter]
     public string? Value { get; set; }
@@ -99,7 +103,7 @@
     public string ErrorMessageVisuallyHiddenText { get; set; } = "Error";
 
     /// <summary>
-    /// The select options (should contain option elements).
+    /// The select options: GovUkSelectItem components, or literal option elements.
     /// </summary>
     [Parameter]
     public RenderFragment? ChildContent { get; set; }
@@ -122,9 +126,21 @@
     [Parameter(CaptureUnmatchedValues = true)]
     public Dictionary<string, object>? AdditionalAttributes { get; set; }
 
+    // Replaced whenever Value changes, so that GovUkSelectItem children render again.
+    private GovUkSelectContext _context = new(null);
+
+    protected override void OnParametersSet()
+    {
+        if (_context.Value != Value)
+        {
+            _context = new GovUkSelectContext(Value);
+        }
+    }
+
     private async Task HandleChange(ChangeEventArgs e)
     {
         Value = e.Value?.ToString();
+        _context = new GovUkSelectContext(Value);
         await ValueChanged.InvokeAsync(Value);
     }
 

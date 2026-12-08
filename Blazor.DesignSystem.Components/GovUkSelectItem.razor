@@ -1,0 +1,49 @@
+@namespace Blazor.DesignSystem.Components
+
+@* An option that marks itself selected from the parent GovUkSelect's Value. Use it instead
+   of a literal <option> when the page is statically rendered: there the selection has to be
+   in the HTML, and nothing can add it to a literal option afterwards. *@
+<option value="@Value" selected="@IsSelected" disabled="@Disabled" @attributes="AdditionalAttributes">@(ChildContent ?? (builder => builder.AddContent(0, Text ?? Value)))</option>
+
+@code {
+    [CascadingParameter]
+    private GovUkSelectContext? Select { get; set; }
+
+    /// <summary>
+    /// The value submitted when this option is chosen.
+    /// </summary>
+    [Parameter, EditorRequired]
+    public string Value { get; set; } = string.Empty;
+
+    /// <summary>
+    /// The option text. Defaults to the value.
+    /// </summary>
+    [Parameter]
+    public string? Text { get; set; }
+
+    /// <summary>
+    /// The option content (takes precedence over Text).
+    /// </summary>
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    /// <summary>
+    /// Whether this option is selected. Leave unset to follow the parent select's Value.
+    /// </summary>
+    [Parameter]
+    public bool? Selected { get; set; }
+
+    /// <summary>
+    /// Whether the option is disabled.
+    /// </summary>
+    [Parameter]
+    public bool Disabled { get; set; }
+
+    /// <summary>
+    /// Additional HTML attributes to apply.
+    /// </summary>
+    [Parameter(CaptureUnmatchedValues = true)]
+    public Dictionary<string, object>? AdditionalAttributes { get; set; }
+
+    private bool IsSelected => Selected ?? (Select != null && (Select.Value ?? string.Empty) == Value);
+}

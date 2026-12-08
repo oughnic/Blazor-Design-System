@@ -1,0 +1,66 @@
+@page "/embed-demo"
+@layout Layout.StaticLayout
+@using Blazor.DesignSystem.Components
+@inject GovUkDesignSystemOptions DesignSystem
+
+@* No @rendermode: static server rendering only. *@
+
+<PageTitle>Embedded view - static rendering demo</PageTitle>
+
+<GovUkBackLink Href="@StaticDemoUrl" Text="Back to the static rendering demo" />
+
+<main class="govuk-main-wrapper" id="main-content">
+    <h1 class="govuk-heading-xl">Embedded view</h1>
+
+    <p class="govuk-body">
+        The frame below holds the static rendering demo, opened with <code>?embed=1</code>.
+        Inside a frame, and with the <code>AllowEmbeddedView</code> option on, the page shows its
+        content without the header, service navigation, phase banner or footer, and its links
+        stay in the frame.
+    </p>
+
+    @if (!DesignSystem.AllowEmbeddedView)
+    {
+        <GovUkWarningText>
+            The embedded view is switched off (<code>AllowEmbeddedView</code> is false), so the frame shows the full page.
+        </GovUkWarningText>
+    }
+    else if ((SiteBrand ?? DesignSystem.Brand).IsRestricted())
+    {
+        <GovUkWarningText>
+            The embedded view is not offered with the <code>official</code> and <code>nhs</code> brands: their header and
+            footer belong on every page. The frame shows the full page, and the server log carries the warning GOVK014W.
+        </GovUkWarningText>
+    }
+
+    <GovUkInsetText>
+        The embedded view needs scripts: a script in the page's head checks that the page is framed.
+        With scripts off the frame shows the full page. Opened outside a frame, the same address
+        also shows the full page:
+        <a class="govuk-link" href="@FrameUrl" target="_blank" rel="noopener">open it in a new tab</a>.
+    </GovUkInsetText>
+
+    <iframe title="Find a local service, from the static rendering demo"
+            src="@FrameUrl"
+            style="width: 100%; height: 640px; border: 2px solid #b1b4b6;"></iframe>
+
+    <GovUkDetails Summary="What the framing site has to do">
+        <p class="govuk-body">
+            Give the <code>iframe</code> a <code>title</code>. Allow the framing: an app that sends
+            <code>Content-Security-Policy: frame-ancestors 'none'</code> or <code>X-Frame-Options: DENY</code>
+            cannot be framed at all. That header is the host app's to set; the library does not set or change it.
+        </p>
+    </GovUkDetails>
+</main>
+
+@code {
+    [CascadingParameter]
+    private GovUkBrand? SiteBrand { get; set; }
+
+    [SupplyParameterFromQuery(Name = "brand")] private string? BrandOverride { get; set; }
+
+    // The demo's ?brand= override is carried into the frame.
+    private string BrandQuery => string.IsNullOrWhiteSpace(BrandOverride) ? "" : $"&brand={Uri.EscapeDataString(BrandOverride)}";
+    private string FrameUrl => $"/static-demo?embed=1{BrandQuery}";
+    private string StaticDemoUrl => BrandQuery.Length > 0 ? $"/static-demo?{BrandQuery[1..]}" : "/static-demo";
+}

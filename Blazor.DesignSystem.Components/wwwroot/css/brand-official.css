@@ -1,0 +1,19 @@
+/*
+ * Official GOV.UK brand (brand = official). Loaded after govuk-frontend.min.css.
+ * It follows overlay-official.css of the iStandUK DITA plugin (org.istanduk.gov-uk).
+ *
+ * The crown and the GDS Transport font are legally restricted to genuine GOV.UK services.
+ * This package ships neither a font file nor a crest image, for any brand.
+ *
+ * GDS Transport: the vendored stylesheet is unmodified and asks the host for
+ * /assets/fonts/*.woff2. A genuine GOV.UK service serves its licensed copy there (or adds
+ * its own @font-face rule); otherwise the text falls back to Arial.
+ */
+
+/* The copyright crest is, upstream, a CSS mask to /assets/images/govuk-crest.svg, an
+ * absolute-path asset this package does not ship. Suppress the crest image; the
+ * "© Crown copyright" text and the Open Government Licence statement carry the licence
+ * information. */
+.govuk-footer__copyright-logo::before {
+  display: none;
+}

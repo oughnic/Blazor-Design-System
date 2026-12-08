@@ -8,14 +8,31 @@
 
 <h2 class="govuk-heading-l">Examples</h2>
 
-<h3 class="govuk-heading-m">Default footer</h3>
+<p class="govuk-body">
+    The footer follows the brand. With every brand except <code>official</code> it shows the licence and copyright
+    text you give it, and never the Open Government Licence statement, "© Crown copyright" or the crest.
+</p>
+
+<h3 class="govuk-heading-m">Footer with your own licence and copyright</h3>
 <div style="margin-bottom: 30px;">
-    <GovUkFooter LicenceText="All content is available under the &lt;a class='govuk-footer__link' href='https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/'&gt;Open Government Licence v3.0&lt;/a&gt;, except where otherwise stated" CopyrightText="© Crown copyright" CopyrightUrl="https://www.nationalarchives.gov.uk/information-management/re-using-public-sector-information/uk-government-licensing-framework/crown-copyright/" />
+    <GovUkFooter LicenceText="Content is available under the &lt;a class='govuk-footer__link' href='https://creativecommons.org/licenses/by/4.0/'&gt;Creative Commons Attribution 4.0 licence&lt;/a&gt;" CopyrightText="© 2026 Example Council" CopyrightUrl="#" />
+</div>
+
+<h3 class="govuk-heading-m govuk-!-margin-top-6">Official GOV.UK brand</h3>
+<GovUkWarningText>
+    Only genuine GOV.UK services may use this brand.
+</GovUkWarningText>
+<p class="govuk-body">
+    The footer always states the Open Government Licence and "© Crown copyright"; <code>LicenceText</code> and
+    <code>CopyrightText</code> are ignored. The crown is in the header logo only, and no crest image is shipped.
+</p>
+<div style="margin-bottom: 30px;">
+    <GovUkFooter Brand="GovUkBrand.Official" />
 </div>
 
 <h3 class="govuk-heading-m govuk-!-margin-top-6">Footer with meta links</h3>
 <div style="margin-bottom: 30px;">
-    <GovUkFooter LicenceText="All content is available under the &lt;a class='govuk-footer__link' href='https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/'&gt;Open Government Licence v3.0&lt;/a&gt;, except where otherwise stated">
+    <GovUkFooter LicenceText="© 2026 Example Council">
         <MetaLinks>
             <GovUkFooterMetaLink Href="#" Text="Help" />
             <GovUkFooterMetaLink Href="#" Text="Cookies" />
@@ -30,7 +47,7 @@
     <GovUkFooter>
         <CustomContent>
             <span class="govuk-footer__licence-description">
-                Built by the Government Digital Service
+                Built by the Example Council digital team
             </span>
         </CustomContent>
     </GovUkFooter>

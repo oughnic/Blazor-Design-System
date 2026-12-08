@@ -1,30 +1,95 @@
 @page "/components/header"
 @using Blazor.DesignSystem.Components
 
-<PageTitle>Header - GOV.UK Design System</PageTitle>
+<PageTitle>Header - Blazor Design System</PageTitle>
 
 <h1 class="govuk-heading-xl">Header</h1>
-<p class="govuk-body">The GOV.UK header shows users that they are on GOV.UK and which service they are using.</p>
+<p class="govuk-body">
+    The header shows users whose service they are using. What it draws depends on the brand.
+    Since GOV.UK Frontend 6 the service name and navigation links belong to the
+    <a class="govuk-link" href="/components/service-navigation">service navigation</a>, which goes inside the header.
+</p>
 
 <h2 class="govuk-heading-l">Examples</h2>
 
-<h3 class="govuk-heading-m">Default header</h3>
+<h3 class="govuk-heading-m">Neutral brand (the default)</h3>
 <div style="margin-bottom: 30px;">
-    <GovUkHeader />
+    <GovUkHeader Brand="GovUkBrand.Neutral" OrganisationName="My organisation" />
 </div>
 
-<h3 class="govuk-heading-m">Header with product name</h3>
+<h3 class="govuk-heading-m">Neutral brand with a product name</h3>
 <div style="margin-bottom: 30px;">
-    <GovUkHeader ProductName="Service name" />
+    <GovUkHeader Brand="GovUkBrand.Neutral" OrganisationName="My organisation" ProductName="Product" />
 </div>
 
-<h3 class="govuk-heading-m">Header with navigation</h3>
+<h3 class="govuk-heading-m">Header with service navigation</h3>
 <div style="margin-bottom: 30px;">
-    <GovUkHeader ProductName="Service name">
+    <GovUkHeader Brand="GovUkBrand.Neutral" OrganisationName="My organisation">
+        <GovUkServiceNavigation ServiceName="Service name" ServiceUrl="#" NavigationId="header-demo-navigation">
+            <GovUkServiceNavigationItem Href="#" Text="Navigation item 1" />
+            <GovUkServiceNavigationItem Href="#" Text="Navigation item 2" />
+            <GovUkServiceNavigationItem Href="#" Text="Navigation item 3" IsActive="true" />
+        </GovUkServiceNavigation>
+    </GovUkHeader>
+</div>
+
+<h3 class="govuk-heading-m">Header with the older Navigation parameter</h3>
+<p class="govuk-body">Still supported. The items are rendered in a service navigation below the brand bar.</p>
+<div style="margin-bottom: 30px;">
+    <GovUkHeader Brand="GovUkBrand.Neutral" OrganisationName="My organisation">
         <Navigation>
             <GovUkHeaderNavItem Href="#" Text="Navigation item 1" />
-            <GovUkHeaderNavItem Href="#" Text="Navigation item 2" />
-            <GovUkHeaderNavItem Href="#" Text="Navigation item 3" IsActive="true" />
+            <GovUkHeaderNavItem Href="#" Text="Navigation item 2" IsActive="true" />
         </Navigation>
     </GovUkHeader>
 </div>
+
+<h3 class="govuk-heading-m">iStandUK brand</h3>
+@if (SiteBrand == GovUkBrand.IStandUK)
+{
+    <div style="margin-bottom: 30px;">
+        <GovUkHeader Brand="GovUkBrand.IStandUK" ProductName="Service finder" />
+    </div>
+}
+else
+{
+    <p class="govuk-body">
+        The white masthead and blue rule come from the iStandUK overlay stylesheet, which is loaded only when the
+        site's brand is <code>istanduk</code>, so the example is not drawn here.
+        <a class="govuk-link" href="/components/header?brand=istanduk">View this page with the iStandUK brand</a>.
+    </p>
+}
+
+<h3 class="govuk-heading-m">NHS brand</h3>
+<GovUkWarningText>
+    The NHS identity (the letters and the logo) may only be used by NHS organisations, or with permission from
+    NHS England or the Department of Health and Social Care.
+</GovUkWarningText>
+@if (SiteBrand == GovUkBrand.Nhs)
+{
+    <div style="margin-bottom: 30px;">
+        <GovUkHeader Brand="GovUkBrand.Nhs" ProductName="Service finder" />
+    </div>
+}
+else
+{
+    <p class="govuk-body">
+        The white bar, the blue logo and the NHS palette come from stylesheets that are loaded only when the
+        site's brand is <code>nhs</code>, so the example is not drawn here.
+        <a class="govuk-link" href="/components/header?brand=nhs">View this page with the NHS brand</a>.
+    </p>
+}
+
+<h3 class="govuk-heading-m">Official GOV.UK brand</h3>
+<GovUkWarningText>
+    The crown and the GOV.UK wordmark may only be used by genuine GOV.UK services.
+</GovUkWarningText>
+<div style="margin-bottom: 30px;">
+    <GovUkHeader Brand="GovUkBrand.Official" />
+</div>
+
+@code {
+    // The site's brand, cascaded from App.razor.
+    [CascadingParameter]
+    private GovUkBrand? SiteBrand { get; set; }
+}

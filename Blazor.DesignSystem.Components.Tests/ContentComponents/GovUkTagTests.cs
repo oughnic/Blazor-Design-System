@@ -55,11 +55,9 @@ public class GovUkTagTests : BunitContext
     [Theory]
     [InlineData("grey")]
     [InlineData("green")]
-    [InlineData("turquoise")]
-    [InlineData("blue")]
-    [InlineData("light-blue")]
+    [InlineData("teal")]
     [InlineData("purple")]
-    [InlineData("pink")]
+    [InlineData("magenta")]
     [InlineData("red")]
     [InlineData("orange")]
     [InlineData("yellow")]
@@ -73,6 +71,34 @@ public class GovUkTagTests : BunitContext
         // Assert
         var tag = cut.Find("strong.govuk-tag");
         Assert.Contains($"govuk-tag--{color}", tag.ClassName);
+    }
+
+    // GOV.UK Frontend 6 renamed two tag colours; the old names still work.
+    [Theory]
+    [InlineData("turquoise", "govuk-tag--teal")]
+    [InlineData("pink", "govuk-tag--magenta")]
+    public void Tag_MapsRenamedColours(string color, string expectedClass)
+    {
+        var cut = Render<GovUkTag>(parameters => parameters
+            .Add(p => p.Text, "Status")
+            .Add(p => p.Color, color));
+
+        var tag = cut.Find("strong.govuk-tag");
+        Assert.Contains(expectedClass, tag.ClassName);
+        Assert.DoesNotContain($"govuk-tag--{color}", tag.ClassName);
+    }
+
+    // GOV.UK Frontend 6 removed light blue, and blue is the tag's default colour.
+    [Theory]
+    [InlineData("blue")]
+    [InlineData("light-blue")]
+    public void Tag_RemovedBlueModifiers_GiveTheDefaultTag(string color)
+    {
+        var cut = Render<GovUkTag>(parameters => parameters
+            .Add(p => p.Text, "Status")
+            .Add(p => p.Color, color));
+
+        Assert.Equal("govuk-tag", cut.Find("strong").ClassName);
     }
 
     [Fact]

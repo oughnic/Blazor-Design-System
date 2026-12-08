@@ -12,7 +12,9 @@
     <Company>Oughtibridge Ltd</Company>
     <Description>A Blazor component library implementing the GOV.UK Design System. Provides 32 accessible, government-style UI components for building digital services with .NET Blazor. This is a derivative work based on the GOV.UK Design System and govuk-frontend.</Description>
     <PackageTags>blazor;govuk;gov-uk;design-system;components;razor;ui;accessibility;wcag;government;aspnetcore</PackageTags>
-    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <!-- The library's own code is MIT. The brand overlays and embed.js copied from the iStandUK
+         DITA plugin are Apache-2.0. See THIRD-PARTY-NOTICES.md. -->
+    <PackageLicenseExpression>MIT AND Apache-2.0</PackageLicenseExpression>
     <PackageProjectUrl>https://github.com/oughnic/Blazor-Design-System</PackageProjectUrl>
     <RepositoryUrl>https://github.com/oughnic/Blazor-Design-System</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
@@ -30,6 +32,13 @@
 
   <ItemGroup>
     <None Include="README.md" Pack="true" PackagePath="\" />
+    <None Include="THIRD-PARTY-NOTICES.md" Pack="true" PackagePath="\" />
+    <None Include="licenses\*.txt" Pack="true" PackagePath="licenses\" />
+    <None Include="..\LICENSE.txt" Pack="true" PackagePath="licenses\MIT.txt" Visible="false" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Blazor.DesignSystem.Components.Tests" />
   </ItemGroup>
 
   <ItemGroup>

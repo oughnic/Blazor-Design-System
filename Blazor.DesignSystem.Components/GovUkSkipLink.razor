@@ -1,6 +1,7 @@
 @namespace Blazor.DesignSystem.Components
+@inject IServiceProvider Services
 
-<a href="@Href" class="govuk-skip-link @CssClass" data-module="govuk-skip-link" @attributes="AdditionalAttributes">@Text</a>
+<a href="@FragmentLinks.Resolve(Services, Href)" class="govuk-skip-link @CssClass" data-module="govuk-skip-link" @attributes="AdditionalAttributes">@Text</a>
 
 @code {
     /// <summary>

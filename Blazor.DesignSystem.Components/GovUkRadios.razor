@@ -122,6 +122,10 @@
     [Parameter]
     public EventCallback<string?> SelectedValueChanged { get; set; }
 
+    private int _itemCount;
+
+    internal int NextItemIndex() => ++_itemCount;
+
     internal bool IsSelected(string value)
     {
         return SelectedValue == value;
